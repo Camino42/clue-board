@@ -4089,6 +4089,8 @@ const md = formatMinuteDiff(prevEntry.info && prevEntry.info.minutes, entry.info
 if (col > 0) {
 seqArrows.push({
 zoneIdx: zi,
+fromRefKey: prevEntry.refKey,
+toRefKey: entry.refKey,
 offX: Math.round((basePos.x - localGapX / 2) - x),
 offY: Math.round((accY + Math.min(rowHeights[r], 210) / 2) - y),
 dir: '→',
@@ -4097,6 +4099,8 @@ label: md
 } else if (r > 0 && perRow === 1) {
 seqArrows.push({
 zoneIdx: zi,
+fromRefKey: prevEntry.refKey,
+toRefKey: entry.refKey,
 offX: Math.round(zW / 2),
 offY: Math.round((accY - localGapY / 2) - y),
 dir: '↓',
@@ -5489,19 +5493,30 @@ layer.appendChild(box)
 if (opts.showIntra) {
 tl.seqArrows.forEach(ar => {
 const z = currentZones[ar.zoneIdx]; if (!z) return
-const ax = z.x + ar.offX, ay = z.y + ar.offY
+let ax = z.x + ar.offX, ay = z.y + ar.offY, dir = ar.dir || '→'
+if (ar.fromRefKey && ar.toRefKey) {
+const ia = renderedInstances.find(it => it.refKey === ar.fromRefKey)
+const ib = renderedInstances.find(it => it.refKey === ar.toRefKey)
+if (ia && ib) {
+ax = Math.round((ia.x + ib.x) / 2 + 128)
+ay = Math.round((ia.y + ib.y) / 2 + 92)
+const ddx = ib.x - ia.x, ddy = ib.y - ia.y
+dir = Math.abs(ddx) >= Math.abs(ddy) ? (ddx >= 0 ? '→' : '←') : (ddy >= 0 ? '↓' : '↑')
+}
+}
+const host = ctrlLayer || layer
 if (ar.label) {
 const pill = document.createElement('div')
 pill.className = 'tl-seq-pill'
-pill.style.left = `${ax}px`; pill.style.top = `${ay}px`
-pill.textContent = `${ar.dir || '→'} ${ar.label}`
-layer.appendChild(pill)
+pill.style.left = `${ax}px`; pill.style.top = `${ay}px`; pill.style.pointerEvents = 'none'
+pill.textContent = `${dir} ${ar.label}`
+host.appendChild(pill)
 } else {
 const arrow = document.createElement('div')
 arrow.className = 'tl-seq-arrow'
-arrow.style.left = `${ax}px`; arrow.style.top = `${ay}px`
-arrow.textContent = ar.dir || '→'
-layer.appendChild(arrow)
+arrow.style.left = `${ax}px`; arrow.style.top = `${ay}px`; arrow.style.pointerEvents = 'none'
+arrow.textContent = dir
+host.appendChild(arrow)
 }
 })
 }
@@ -5947,6 +5962,7 @@ dy: np.y - (inst.baseY ?? orig.y)
 }
 expandAllZonesToFit(true)
 if (typeof inst.zoneIdx === 'number') syncZoneDOM(inst.zoneIdx)
+if (clusterMode === 'time') renderTimelineLayer()
 }
 drawStrings()
 }
