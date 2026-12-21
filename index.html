@@ -1919,10 +1919,10 @@ background:color-mix(in srgb,var(--accent-time) 10%,var(--panel-bg));
 }
 .tl-gap-ctrl.fuzzy{border-style:dashed;}
 .tl-gap-ctrl.cut{
-color:var(--danger);
+color:var(--warn-fg);
 border-style:dashed;
-border-color:color-mix(in srgb,var(--danger) 55%,var(--zone-border));
-background:color-mix(in srgb,var(--danger) 10%,var(--panel-bg));
+border-color:color-mix(in srgb,var(--warn-fg) 42%,var(--zone-border));
+background:color-mix(in srgb,var(--panel-bg) 92%,var(--warn-bg));
 }
 .tl-act-btn{
 appearance:none;
@@ -1942,7 +1942,58 @@ padding:0;
 }
 .tl-act-btn:hover{background:color-mix(in srgb,var(--primary) 22%,transparent);color:var(--hud-fg);}
 .tl-act-btn.on{background:var(--primary);color:var(--primary-fg);}
-.tl-act-btn.cut.on{background:var(--danger);color:#fff;}
+.tl-act-btn.cut.on{background:var(--warn-bg);color:var(--warn-fg);border-color:color-mix(in srgb,var(--warn-fg) 45%,transparent);}
+.tl-seq-pill{
+position:absolute;
+transform:translate(-50%,-50%);
+display:inline-flex;
+align-items:center;
+gap:4px;
+padding:2px 8px;
+border-radius:999px;
+font-size:10.5px;
+font-weight:700;
+white-space:nowrap;
+color:var(--accent-time);
+background:var(--panel-bg);
+border:1px solid color-mix(in srgb,var(--accent-time) 38%,var(--zone-border));
+box-shadow:0 3px 10px -4px rgba(0,0,0,0.38);
+font-variant-numeric:tabular-nums;
+z-index:4;
+}
+.tl-opts-pop{
+position:fixed;
+top:106px;
+left:50%;
+transform:translateX(-50%);
+z-index:88;
+width:min(360px,calc(100vw - 24px));
+padding:12px 14px;
+border-radius:14px;
+background:var(--hud-bg);
+border:1px solid var(--hud-border);
+backdrop-filter:blur(14px);
+box-shadow:0 16px 40px -16px rgba(0,0,0,0.5);
+display:none;
+color:var(--hud-fg);
+}
+.tl-opts-pop.open{display:block;}
+.tl-opts-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12.5px;font-weight:700;}
+.tl-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-bottom:10px;}
+.tl-opt-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--hud-fg);cursor:pointer;padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--hud-fg) 4%,transparent);}
+.tl-opt-item:hover{background:color-mix(in srgb,var(--primary) 12%,transparent);}
+.tl-opt-item input{margin:0;accent-color:var(--primary);}
+.tl-opts-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.link-ctrl-grid{display:grid;gap:9px;margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--hud-fg) 4%,transparent);border:1px solid var(--panel-border);}
+.link-ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--hud-muted);}
+.link-ctrl-lbl{min-width:46px;flex:none;font-weight:600;}
+.link-seg-group{display:inline-flex;gap:3px;flex-wrap:wrap;}
+.link-seg-btn{appearance:none;border:1px solid var(--panel-border);background:var(--panel-surface);color:var(--hud-muted);font:inherit;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer;}
+.link-seg-btn:hover{color:var(--hud-fg);border-color:color-mix(in srgb,var(--primary) 45%,var(--panel-border));}
+.link-seg-btn.active{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);}
+.link-range-wrap{flex:1;display:flex;align-items:center;gap:8px;min-width:140px;}
+.link-range-wrap input[type="range"]{flex:1;margin:0;accent-color:var(--primary);}
+.link-val{min-width:48px;text-align:right;font-family:var(--font-mono);font-size:11.5px;color:var(--hud-fg);}
 .tnav-dir{
 display:inline-flex;
 align-items:center;
@@ -2309,6 +2360,7 @@ font-size:12.5px;z-index:150;opacity:0;pointer-events:none;transition:opacity 0.
 <button type="button" class="btn small" id="exitLinkModeBtn">退出</button>
 </div>
 <nav class="timeline-nav" id="timelineNav" aria-label="时间轴快速跳转"></nav>
+<div class="tl-opts-pop" id="tlOptsPopover" role="dialog" aria-label="时间线显示开关"></div>
 <div class="hud-bottom-left">
 <span class="status-pill" role="status" aria-live="polite" aria-atomic="true"><span class="live-dot"></span><span id="modeBadge">连接中…</span></span>
 <span class="status-pill hint-verbose">拖圆点连线，或在卡片详情点「连接到其他卡片」</span>
@@ -2508,6 +2560,44 @@ font-size:12.5px;z-index:150;opacity:0;pointer-events:none;transition:opacity 0.
 <button type="button" class="thread-swatch" data-color="#49c0ae" style="background:#49c0ae" title="线索青"></button>
 <button type="button" class="thread-swatch" data-color="#5ea2ea" style="background:#5ea2ea" title="时间蓝"></button>
 <button type="button" class="thread-swatch" data-color="#b990ee" style="background:#b990ee" title="推理紫"></button>
+</div>
+<div class="link-ctrl-grid">
+<div class="link-ctrl-row">
+<span class="link-ctrl-lbl">线型</span>
+<div class="link-seg-group" id="linkStyleGroup">
+<button type="button" class="link-seg-btn active" data-lstyle="solid">实线</button>
+<button type="button" class="link-seg-btn" data-lstyle="dashed">虚线</button>
+<button type="button" class="link-seg-btn" data-lstyle="dotted">点线</button>
+<button type="button" class="link-seg-btn" data-lstyle="double">双线</button>
+</div>
+</div>
+<div class="link-ctrl-row">
+<span class="link-ctrl-lbl">箭头</span>
+<div class="link-seg-group" id="linkArrowGroup">
+<button type="button" class="link-seg-btn active" data-larrow="none">无</button>
+<button type="button" class="link-seg-btn" data-larrow="end">单向 →</button>
+<button type="button" class="link-seg-btn" data-larrow="both">双向 ↔</button>
+</div>
+</div>
+<div class="link-ctrl-row">
+<span class="link-ctrl-lbl">透明</span>
+<div class="link-range-wrap">
+<input type="range" id="linkOpacityInput" min="20" max="100" step="5" value="82">
+<span class="link-val" id="linkOpacityVal">82%</span>
+</div>
+</div>
+<div class="link-ctrl-row">
+<span class="link-ctrl-lbl">弧度</span>
+<div class="link-range-wrap">
+<input type="range" id="linkCurveInput" min="-240" max="240" step="10" value="0">
+<span class="link-val" id="linkCurveVal">自动</span>
+</div>
+</div>
+<div class="link-ctrl-row" style="justify-content:flex-end;gap:4px;">
+<button type="button" class="link-seg-btn" data-lcurve="-180">左绕</button>
+<button type="button" class="link-seg-btn" data-lcurve="0">自动避让</button>
+<button type="button" class="link-seg-btn" data-lcurve="180">右绕</button>
+</div>
 </div>
 <div class="btn-row" style="justify-content:space-between;">
 <button class="btn danger small" id="linkDeleteBtn" style="display:none;">剪断连线</button>
@@ -2741,20 +2831,34 @@ return caseState.activeId === 'default' ? core : `${caseState.activeId}_${core}`
 }
 let displayPositions = {}
 let renderedInstances = [] // [{ clue, idx, x, y, isRef, refKey }]
-let tlPrefs = { dir: 'v', cuts: [], turns: [] }
+const DEFAULT_TL_OPTS = { showSpine: true, showAnchors: true, showGaps: true, showControls: true, showIntra: true, showDivider: true }
+let tlPrefs = { dir: 'v', gran: 'day', cuts: [], turns: [], opts: { ...DEFAULT_TL_OPTS } }
+let tlOptsOpen = false
 function normalizeTlPrefs(p) {
-if (!p || typeof p !== 'object') return { dir: 'v', cuts: [], turns: [] }
+if (!p || typeof p !== 'object') return { dir: 'v', gran: 'day', cuts: [], turns: [], opts: { ...DEFAULT_TL_OPTS } }
+const o = (p.opts && typeof p.opts === 'object') ? p.opts : {}
 return {
 dir: ['v', 'h', 'snake'].includes(p.dir) ? p.dir : 'v',
+gran: ['day', 'moment'].includes(p.gran) ? p.gran : 'day',
 cuts: Array.isArray(p.cuts) ? uniq(p.cuts.map(String)) : [],
-turns: Array.isArray(p.turns) ? uniq(p.turns.map(String)) : []
+turns: Array.isArray(p.turns) ? uniq(p.turns.map(String)) : [],
+opts: {
+showSpine: o.showSpine !== false,
+showAnchors: o.showAnchors !== false,
+showGaps: o.showGaps !== false,
+showControls: o.showControls !== false,
+showIntra: o.showIntra !== false,
+showDivider: o.showDivider !== false
 }
 }
-async function saveTlPrefs(next) {
+}
+async function saveTlPrefs(next, resetLayout = false) {
 tlPrefs = normalizeTlPrefs(next)
+if (resetLayout) {
 zoneOffsets.time = {}
 modeOffsets.time = {}
-renderAll(true)
+}
+renderAll(Boolean(resetLayout))
 if (hasEI) {
 const keys = getCaseKeys(caseState.activeId)
 await eiAssignBatch({ [keys.cfg]: { theme: currentTheme, clusterMode, links: boardData.manualLinks, tlPrefs } })
@@ -2769,6 +2873,7 @@ let view = { x: 0, y: 0, scale: 1 }
 let draft = null, splitDrafts = null, splitMode = null
 let uploadTarget = null, descTarget = null, hoveredNodeId = null, selectedDetailId = null
 let dragLinkState = null, editingLink = null, chosenColor = '#e0524c'
+let chosenLinkStyle = 'solid', chosenLinkArrow = 'none', chosenLinkOpacity = 0.82, chosenLinkCurve = 0
 let linkMode = false, linkSourceId = null, linkHoverPt = null
 let mapRouteMode = false, mapRouteSource = null, editingRoute = null, chosenRouteColor = '#e0524c'
 let isSaving = false, saveQueue = Promise.resolve(), confirmResolver = null, toastTimer = null, roomCharacters = new Set()
@@ -3420,6 +3525,15 @@ m = t.match(/(清晨|凌晨|早上|上午|中午|下午|傍晚|晚上|深夜|夜
 if (m) return m[1]
 return ''
 }
+function formatMinuteDiff(m1, m2) {
+if (typeof m1 !== 'number' || typeof m2 !== 'number') return ''
+const diff = Math.abs(Math.round(m2 - m1))
+if (diff === 0) return '同一时刻'
+const h = Math.floor(diff / 60), m = diff % 60
+if (h && m) return `${h}小时${m}分后`
+if (h) return `${h}小时后`
+return `${m}分钟后`
+}
 function computeTimeGapInfo(prev, next) {
 if (!prev || !next) return null
 const pDated = prev.tier === 'dated', nDated = next.tier === 'dated'
@@ -3438,13 +3552,21 @@ return { label: `间隔 ${Math.abs(nm.month - pm.month)} 个月`, kind: 'normal'
 if (pm.month && nm.month && pm.day && nm.day && pm.day !== nm.day) {
 return { label: `间隔 ${Math.abs(nm.day - pm.day)} 天`, kind: 'normal', major: false }
 }
+const md = formatMinuteDiff(pm.minutes, nm.minutes)
+if (md) return { label: md, kind: 'normal', major: false }
 return { label: '同年后续', kind: 'normal', major: false }
 }
 if (pm.year && !nm.year && nm.missingYear) return { label: '年份待考', kind: 'fuzzy', major: false }
 if (pm.missingYear && nm.missingYear && pm.month && nm.month) {
 if (pm.month !== nm.month) return { label: `间隔约 ${Math.abs(nm.month - pm.month)} 个月`, kind: 'normal', major: false }
 if (pm.day && nm.day && pm.day !== nm.day) return { label: `间隔 ${Math.abs(nm.day - pm.day)} 天`, kind: 'normal', major: false }
+const md = formatMinuteDiff(pm.minutes, nm.minutes)
+if (md) return { label: md, kind: 'normal', major: false }
 return { label: '同日后续', kind: 'normal', major: false }
+}
+if (!pm.year && !nm.year && !pm.month && !nm.month && pm.minutes !== null && nm.minutes !== null) {
+const md = formatMinuteDiff(pm.minutes, nm.minutes)
+if (md) return { label: md, kind: 'normal', major: false }
 }
 return { label: '时间跨度待考', kind: 'fuzzy', major: false }
 }
@@ -3794,6 +3916,9 @@ applyZoneOffsetsToLayout()
 return
 }
 if (clusterMode === 'time') {
+const granMode = tlPrefs.gran === 'moment' ? 'moment' : 'day'
+const tlOpts = tlPrefs.opts || DEFAULT_TL_OPTS
+const datedList = []
 const datedMap = new Map()
 const fuzzyMap = new Map()
 const archiveMap = new Map()
@@ -3806,14 +3931,30 @@ return
 }
 const info = parseTimeInfo(c.timeText)
 const lbl = getTimeBucketLabel(c)
+const clock = formatClockBadge(c.timeText)
 const isDated = info.precision === 'exact' || info.precision === 'era' || info.precision === 'missingYear'
+if (isDated && granMode === 'moment') {
+datedList.push({
+nodeKey: c.id,
+label: clock ? `${lbl} ${clock}` : lbl,
+dayLabel: lbl,
+entries: [{ clue: c, isRef: false, refKey: c.id, clock, info }],
+info, meta: info, tier: 'dated',
+sortKey: typeof info.timeSort === 'number' ? info.timeSort : 999999999999,
+precision: info.precision || 'exact',
+rangeText: clock || ''
+})
+return
+}
 const bucket = isDated ? datedMap : fuzzyMap
-if (!bucket.has(lbl)) bucket.set(lbl, { label: lbl, entries: [], info, tier: isDated ? 'dated' : 'fuzzy' })
+if (!bucket.has(lbl)) bucket.set(lbl, { nodeKey: lbl, label: lbl, dayLabel: lbl, entries: [], info, tier: isDated ? 'dated' : 'fuzzy' })
 const grp = bucket.get(lbl)
-grp.entries.push({ clue: c, isRef: false, refKey: c.id, clock: formatClockBadge(c.timeText), info })
+grp.entries.push({ clue: c, isRef: false, refKey: c.id, clock, info })
 if (info.precision === 'exact') grp.info = info
 })
-const datedGroups = Array.from(datedMap.values()).map(g => {
+const datedGroups = granMode === 'moment'
+? datedList.sort((a, b) => a.sortKey !== b.sortKey ? a.sortKey - b.sortKey : ((a.entries[0].clue.createdAt || 0) - (b.entries[0].clue.createdAt || 0)))
+: Array.from(datedMap.values()).map(g => {
 g.entries.sort((a, b) => {
 const ah = typeof a.info.timeSort === 'number', bh = typeof b.info.timeSort === 'number'
 if (ah && bh && a.info.timeSort !== b.info.timeSort) return a.info.timeSort - b.info.timeSort
@@ -3835,13 +3976,13 @@ g.meta = g.entries[0].info
 return g
 }).sort((a, b) => (a.precision === 'undated' ? 1 : 0) - (b.precision === 'undated' ? 1 : 0))
 const archiveGroups = Array.from(archiveMap.entries()).map(([label, entries]) => ({
-label, entries, tier: 'archive', precision: 'archive', rangeText: '档案附录', meta: null
+nodeKey: label, label, entries, tier: 'archive', precision: 'archive', rangeText: '档案附录', meta: null
 }))
 const timelineRows = [...datedGroups, ...fuzzyGroups]
 const dirMode = tlPrefs.dir || 'v'
 const cutSet = new Set(tlPrefs.cuts || [])
 const turnSet = new Set(tlPrefs.turns || [])
-const spineX = 256, laneX = 304, rowGap = 72, colGap = 86, archiveGap = 68
+const spineX = 256, laneX = 304, rowGap = 76, colGap = 92, archiveGap = 68
 const anchors = [], gaps = [], seqArrows = []
 let curX = dirMode === 'v' ? laneX : 120, curY = dirMode === 'h' ? 196 : 128
 let walkDir = dirMode === 'v' ? 'down' : 'right'
@@ -3850,44 +3991,47 @@ let prevRow = null, snakeCol = 0, snakeRowH = 0, snakeLeftX = 120, snakeDir = 1
 const snakePerRow = Math.max(2, Math.min(3, Math.floor((window.innerWidth || 1280) / 420)))
 timelineRows.forEach((g, gIdx) => {
 const entries = g.entries
+const hasIntraLabels = tlOpts.showIntra && g.tier === 'dated' && entries.length >= 2 && entries.some(e => e.info && typeof e.info.minutes === 'number')
+const localGapX = hasIntraLabels ? Math.max(gapX, 78) : gapX
+const localGapY = hasIntraLabels ? Math.max(gapY, 44) : gapY
 const perRow = (dirMode === 'h' || dirMode === 'snake' || walkDir === 'right')
 ? 1
 : (entries.length === 1 ? 1 : (entries.length === 2 ? 2 : 3))
 const rows = Math.ceil(entries.length / perRow)
 const rowHeights = []
 for (let r = 0; r < rows; r++) rowHeights.push(Math.max(...entries.slice(r * perRow, r * perRow + perRow).map(e => estCardHeight(e.clue))))
-const zW = perRow * cardW + (perRow - 1) * gapX + padX * 2
-const zH = headH + padTop + rowHeights.reduce((a, b) => a + b, 0) + (rows - 1) * gapY + padBot
+const zW = perRow * cardW + (perRow - 1) * localGapX + padX * 2
+const zH = headH + padTop + rowHeights.reduce((a, b) => a + b, 0) + (rows - 1) * localGapY + padBot
 const zi = currentZones.length
 const isFuzzyTier = g.tier === 'fuzzy'
-const countLabel = g.rangeText && g.tier === 'dated'
-? `${g.rangeText} · ${entries.length} 条`
-: `${entries.length} 条`
+const countLabel = granMode === 'moment'
+? (g.rangeText && g.tier === 'dated' ? g.rangeText : '单条')
+: (g.rangeText && g.tier === 'dated' ? `${g.rangeText} · ${entries.length} 条` : `${entries.length} 条`)
 let x = curX, y = curY
 let edgeCut = false, edgeTurn = false
 if (prevRow) {
-edgeCut = cutSet.has(prevRow.label)
-edgeTurn = turnSet.has(prevRow.label)
+edgeCut = cutSet.has(prevRow.edgeKey) || cutSet.has(prevRow.label)
+edgeTurn = turnSet.has(prevRow.edgeKey) || turnSet.has(prevRow.label)
 if (dirMode === 'snake') {
 if (snakeCol >= snakePerRow) {
 snakeDir *= -1
 snakeCol = 0
-y = prevRow.rowStartY + snakeRowH + rowGap + (edgeCut ? 44 : 0)
+y = prevRow.rowStartY + snakeRowH + rowGap
 x = snakeDir === 1 ? snakeLeftX : prevRow.x
 snakeRowH = 0
 } else {
 x = snakeDir === 1
-? (prevRow.x + prevRow.w + colGap + (edgeCut ? 52 : 0))
-: (prevRow.x - zW - colGap - (edgeCut ? 52 : 0))
+? (prevRow.x + prevRow.w + colGap)
+: (prevRow.x - zW - colGap)
 y = prevRow.y
 }
 } else {
 if (edgeTurn) walkDir = walkDir === 'down' ? 'right' : 'down'
 if (walkDir === 'down') {
 x = prevRow.x
-y = prevRow.y + prevRow.h + rowGap + (edgeCut ? 48 : 0)
+y = prevRow.y + prevRow.h + rowGap
 } else {
-x = prevRow.x + prevRow.w + colGap + (edgeCut ? 56 : 0)
+x = prevRow.x + prevRow.w + colGap
 y = prevRow.y
 }
 }
@@ -3899,8 +4043,8 @@ const ay = anchorMode === 'top' ? Math.round(y - 44) : Math.round(y + Math.min(z
 if (prevRow) {
 const gapInfo = computeTimeGapInfo(prevRow, g)
 gaps.push({
-fromZoneIdx: prevRow.zi, toZoneIdx: zi, afterLabel: prevRow.label,
-label: edgeCut ? '已切断' : (gapInfo ? gapInfo.label : ''),
+fromZoneIdx: prevRow.zi, toZoneIdx: zi, afterLabel: prevRow.edgeKey,
+label: edgeCut ? '已断开' : (gapInfo ? gapInfo.label : ''),
 kind: edgeCut ? 'cut' : (gapInfo ? gapInfo.kind : 'normal'),
 major: Boolean(!edgeCut && gapInfo && gapInfo.major),
 dashed: Boolean(isFuzzyTier || prevRow.tier === 'fuzzy'),
@@ -3909,7 +4053,7 @@ canTurn: dirMode !== 'snake'
 })
 }
 currentZones.push({
-label: g.label, kind: 'time', count: entries.length, countLabel,
+label: g.label, zoneKey: g.nodeKey, kind: 'time', count: entries.length, countLabel,
 x, y, w: zW, h: zH,
 baseX: x, baseY: y, baseW: zW, baseH: zH,
 avatarSrc: null, subzones: [],
@@ -3919,13 +4063,14 @@ rangeText: g.rangeText, anchorY: ay, anchorMode
 anchors.push({
 zoneIdx: zi, spineX: ax, laneX: x, y: ay, anchorMode,
 label: g.label, precision: g.precision,
-rangeText: g.rangeText, count: entries.length
+rangeText: granMode === 'moment' ? '' : g.rangeText, count: entries.length
 })
 let accY = y + headH + padTop
+let prevEntry = null
 for (let r = 0; r < rows; r++) {
 const slice = entries.slice(r * perRow, r * perRow + perRow)
 slice.forEach((entry, col) => {
-const basePos = { x: Math.round(x + padX + col * (cardW + gapX)), y: Math.round(accY) }
+const basePos = { x: Math.round(x + padX + col * (cardW + localGapX)), y: Math.round(accY) }
 const pos = applyModeOffset('time', entry.refKey, basePos)
 displayPositions[entry.clue.id] = pos
 renderedInstances.push({
@@ -3935,23 +4080,29 @@ isRef: false, refKey: entry.refKey, zoneIdx: zi, subIdx: -1,
 timeClock: entry.clock || '', timePrec: entry.info ? entry.info.precision : '',
 timeSeq: entries.length >= 2 ? (r * perRow + col + 1) : 0
 })
-if (col > 0 && g.tier === 'dated') {
+if (prevEntry && g.tier === 'dated') {
+const md = formatMinuteDiff(prevEntry.info && prevEntry.info.minutes, entry.info && entry.info.minutes)
+if (col > 0) {
 seqArrows.push({
 zoneIdx: zi,
-x: Math.round(basePos.x - gapX / 2),
-y: Math.round(accY + Math.min(rowHeights[r], 210) / 2),
-dir: '→'
+offX: Math.round((basePos.x - localGapX / 2) - x),
+offY: Math.round((accY + Math.min(rowHeights[r], 210) / 2) - y),
+dir: '→',
+label: md
 })
-} else if (r > 0 && perRow === 1 && g.tier === 'dated') {
+} else if (r > 0 && perRow === 1) {
 seqArrows.push({
 zoneIdx: zi,
-x: Math.round(x + zW / 2),
-y: Math.round(accY - gapY / 2),
-dir: '↓'
+offX: Math.round(zW / 2),
+offY: Math.round((accY - localGapY / 2) - y),
+dir: '↓',
+label: md
 })
 }
+}
+prevEntry = entry
 })
-accY += rowHeights[r] + gapY
+accY += rowHeights[r] + localGapY
 }
 minBoxX = Math.min(minBoxX, x)
 maxRowRight = Math.max(maxRowRight, x + zW)
@@ -3961,7 +4112,7 @@ snakeCol++
 snakeRowH = Math.max(snakeRowH, zH)
 }
 prevRow = {
-zi, label: g.label, tier: g.tier, meta: g.meta,
+zi, edgeKey: g.nodeKey, label: g.label, tier: g.tier, meta: g.meta,
 x, y, w: zW, h: zH, cy: ay, bottom: y + zH,
 rowStartY: dirMode === 'snake' ? (snakeCol === 1 ? y : prevRow.rowStartY) : y
 }
@@ -5220,6 +5371,7 @@ layer.innerHTML = ''
 if (ctrlLayer) ctrlLayer.innerHTML = ''
 if (clusterMode !== 'time' || !timelineLayout) return
 const tl = timelineLayout
+const opts = tlPrefs.opts || DEFAULT_TL_OPTS
 const svgNS = 'http://www.w3.org/2000/svg'
 const svg = document.createElementNS(svgNS, 'svg')
 svg.setAttribute('class', 'tl-svg')
@@ -5230,6 +5382,7 @@ layer.appendChild(svg)
 tl.gaps.forEach(g => {
 const p1 = getTimelineAnchorPos(currentZones[g.fromZoneIdx]), p2 = getTimelineAnchorPos(currentZones[g.toZoneIdx])
 const midX = Math.round((p1.x + p2.x) / 2), midY = Math.round((p1.y + p2.y) / 2)
+if (opts.showSpine) {
 if (!g.isCut) {
 const { d } = buildOrthoPath(p1, p2)
 const path = document.createElementNS(svgNS, 'path')
@@ -5242,21 +5395,36 @@ if (g.dashed) path.setAttribute('stroke-dasharray', '7 6')
 svg.appendChild(path)
 } else {
 const vx = p2.x - p1.x, vy = p2.y - p1.y, len = Math.max(1, Math.hypot(vx, vy)), ux = vx / len, uy = vy / len
-const stubLen = Math.min(48, Math.max(16, len * 0.22))
-;[[p1.x, p1.y, p1.x + ux * stubLen, p1.y + uy * stubLen], [p2.x, p2.y, p2.x - ux * stubLen, p2.y - uy * stubLen]].forEach(([x1, y1, x2, y2]) => {
+const nx = -uy, ny = ux
+const stubLen = Math.min(54, Math.max(20, len * 0.24))
+;[[p1.x, p1.y, 1], [p2.x, p2.y, -1]].forEach(([sx, sy, dir]) => {
+const ex = sx + ux * stubLen * dir, ey = sy + uy * stubLen * dir
 const ln = document.createElementNS(svgNS, 'line')
-ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2)
-ln.setAttribute('stroke', 'var(--danger)'); ln.setAttribute('stroke-width', '2.5'); ln.setAttribute('stroke-dasharray', '5 5')
+ln.setAttribute('x1', sx); ln.setAttribute('y1', sy); ln.setAttribute('x2', ex); ln.setAttribute('y2', ey)
+ln.setAttribute('stroke', 'var(--zone-sub)'); ln.setAttribute('stroke-opacity', '0.52')
+ln.setAttribute('stroke-width', '2'); ln.setAttribute('stroke-linecap', 'round')
 svg.appendChild(ln)
+const sl = document.createElementNS(svgNS, 'line')
+sl.setAttribute('x1', ex + nx * 7 - ux * 3 * dir); sl.setAttribute('y1', ey + ny * 7 - uy * 3 * dir)
+sl.setAttribute('x2', ex - nx * 7 + ux * 3 * dir); sl.setAttribute('y2', ey - ny * 7 + uy * 3 * dir)
+sl.setAttribute('stroke', 'var(--warn-fg)'); sl.setAttribute('stroke-opacity', '0.88')
+sl.setAttribute('stroke-width', '2'); sl.setAttribute('stroke-linecap', 'round')
+svg.appendChild(sl)
 })
 }
+}
+if (opts.showGaps || opts.showControls) {
 const ctrl = document.createElement('div')
 ctrl.className = `tl-gap-ctrl ${g.kind}`
+if (!opts.showGaps) ctrl.style.padding = '2px 4px'
 ctrl.style.left = `${midX}px`; ctrl.style.top = `${midY}px`
 ctrl.addEventListener('pointerdown', e => { e.stopPropagation() })
+if (opts.showGaps) {
 const txt = document.createElement('span')
 txt.textContent = (g.major ? '⫽ ' : '') + (g.label || '连续')
 ctrl.appendChild(txt)
+}
+if (opts.showControls) {
 if (g.canTurn) {
 const tb = document.createElement('button')
 tb.type = 'button'; tb.className = 'tl-act-btn' + (g.isTurn ? ' on' : '')
@@ -5266,23 +5434,26 @@ tb.onclick = e => {
 e.stopPropagation()
 const s = new Set(tlPrefs.turns || [])
 if (s.has(g.afterLabel)) s.delete(g.afterLabel); else s.add(g.afterLabel)
-saveTlPrefs({ ...tlPrefs, turns: Array.from(s) })
+saveTlPrefs({ ...tlPrefs, turns: Array.from(s) }, false)
 }
 ctrl.appendChild(tb)
 }
 const cb = document.createElement('button')
 cb.type = 'button'; cb.className = 'tl-act-btn cut' + (g.isCut ? ' on' : '')
-cb.textContent = '✂'; cb.title = g.isCut ? '重新接上时间线' : '在此处切断时间线'
+cb.textContent = g.isCut ? '⇄' : '✂'; cb.title = g.isCut ? '重新接上时间线（不移动位置）' : '在此处断开时间线（不移动位置）'
 cb.addEventListener('pointerdown', e => { e.stopPropagation() })
 cb.onclick = e => {
 e.stopPropagation()
 const s = new Set(tlPrefs.cuts || [])
 if (s.has(g.afterLabel)) s.delete(g.afterLabel); else s.add(g.afterLabel)
-saveTlPrefs({ ...tlPrefs, cuts: Array.from(s) })
+saveTlPrefs({ ...tlPrefs, cuts: Array.from(s) }, false)
 }
 ctrl.appendChild(cb)
+}
 ;(ctrlLayer || layer).appendChild(ctrl)
+}
 })
+if (opts.showAnchors) {
 tl.anchors.forEach(a => {
 const z = currentZones[a.zoneIdx]; if (!z) return
 const pt = getTimelineAnchorPos(z)
@@ -5310,14 +5481,27 @@ meta.appendChild(pb); box.appendChild(d); box.appendChild(meta)
 if (a.rangeText) { const rg = document.createElement('div'); rg.className = 'tl-anchor-range'; rg.textContent = a.rangeText; box.appendChild(rg) }
 layer.appendChild(box)
 })
+}
+if (opts.showIntra) {
 tl.seqArrows.forEach(ar => {
+const z = currentZones[ar.zoneIdx]; if (!z) return
+const ax = z.x + ar.offX, ay = z.y + ar.offY
+if (ar.label) {
+const pill = document.createElement('div')
+pill.className = 'tl-seq-pill'
+pill.style.left = `${ax}px`; pill.style.top = `${ay}px`
+pill.textContent = `${ar.dir || '→'} ${ar.label}`
+layer.appendChild(pill)
+} else {
 const arrow = document.createElement('div')
 arrow.className = 'tl-seq-arrow'
-arrow.style.left = `${ar.x}px`; arrow.style.top = `${ar.y}px`
+arrow.style.left = `${ax}px`; arrow.style.top = `${ay}px`
 arrow.textContent = ar.dir || '→'
 layer.appendChild(arrow)
+}
 })
-if (tl.dividerY !== null) {
+}
+if (opts.showDivider && tl.dividerY !== null) {
 const dv = document.createElement('div')
 dv.className = 'tl-divider'
 dv.style.left = `${tl.laneX}px`; dv.style.top = `${tl.dividerY}px`
@@ -5326,11 +5510,56 @@ dv.textContent = '以下为档案附录（人物 / 地点 / 证物 · 不占时�
 layer.appendChild(dv)
 }
 }
+function renderTlOptsPopover() {
+const pop = el('tlOptsPopover')
+if (!pop) return
+if (clusterMode !== 'time' || !tlOptsOpen) {
+pop.classList.remove('open'); pop.innerHTML = ''; return
+}
+const opts = tlPrefs.opts || DEFAULT_TL_OPTS
+pop.innerHTML = ''
+const head = document.createElement('div'); head.className = 'tl-opts-head'
+const ttl = document.createElement('span'); ttl.textContent = '时间线显示开关'
+const xBtn = document.createElement('button'); xBtn.type = 'button'; xBtn.className = 'tnav-dir-btn'; xBtn.textContent = '收起'
+xBtn.onclick = () => { tlOptsOpen = false; renderTlOptsPopover() }
+head.appendChild(ttl); head.appendChild(xBtn); pop.appendChild(head)
+const grid = document.createElement('div'); grid.className = 'tl-opts-grid'
+const items = [
+['showSpine', '主轴连线/断口'],
+['showAnchors', '日期刻度标签'],
+['showGaps', '间隔跨度文字'],
+['showControls', '拐弯/断开按钮'],
+['showIntra', '同日内部时间线'],
+['showDivider', '档案附录分隔线']
+]
+items.forEach(([key, label]) => {
+const lbl = document.createElement('label'); lbl.className = 'tl-opt-item'
+const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = opts[key] !== false
+chk.onchange = () => {
+saveTlPrefs({ ...tlPrefs, opts: { ...opts, [key]: chk.checked } }, false)
+}
+lbl.appendChild(chk); lbl.appendChild(document.createTextNode(label))
+grid.appendChild(lbl)
+})
+pop.appendChild(grid)
+const foot = document.createElement('div'); foot.className = 'tl-opts-foot'
+const left = document.createElement('div'); left.style.cssText = 'display:flex;gap:6px;'
+const allOn = document.createElement('button'); allOn.type = 'button'; allOn.className = 'link-seg-btn'; allOn.textContent = '全开'
+allOn.onclick = () => saveTlPrefs({ ...tlPrefs, opts: { ...DEFAULT_TL_OPTS } }, false)
+const mini = document.createElement('button'); mini.type = 'button'; mini.className = 'link-seg-btn'; mini.textContent = '极简'
+mini.onclick = () => saveTlPrefs({ ...tlPrefs, opts: { showSpine: true, showAnchors: true, showGaps: false, showControls: false, showIntra: true, showDivider: false } }, false)
+left.appendChild(allOn); left.appendChild(mini)
+const tip = document.createElement('span'); tip.style.cssText = 'font-size:11px;color:var(--hud-muted);'; tip.textContent = '开关不影响已拖位置'
+foot.appendChild(left); foot.appendChild(tip); pop.appendChild(foot)
+pop.classList.add('open')
+}
 function renderTimelineNav() {
 const nav = el('timelineNav')
 if (!nav) return
 if (clusterMode !== 'time' || !currentZones.length) {
-nav.classList.remove('open'); nav.innerHTML = ''; return
+nav.classList.remove('open'); nav.innerHTML = ''
+tlOptsOpen = false; renderTlOptsPopover()
+return
 }
 nav.innerHTML = ''
 const dirWrap = document.createElement('div'); dirWrap.className = 'tnav-dir'
@@ -5338,10 +5567,26 @@ const dirWrap = document.createElement('div'); dirWrap.className = 'tnav-dir'
 const b = document.createElement('button'); b.type = 'button'
 b.className = 'tnav-dir-btn' + (tlPrefs.dir === val ? ' active' : '')
 b.textContent = lbl
-b.onclick = () => saveTlPrefs({ ...tlPrefs, dir: val })
+b.onclick = () => saveTlPrefs({ ...tlPrefs, dir: val }, true)
 dirWrap.appendChild(b)
 })
 nav.appendChild(dirWrap)
+const granWrap = document.createElement('div'); granWrap.className = 'tnav-dir'
+;[['day', '按天'], ['moment', '按时刻']].forEach(([val, lbl]) => {
+const b = document.createElement('button'); b.type = 'button'
+b.className = 'tnav-dir-btn' + ((tlPrefs.gran || 'day') === val ? ' active' : '')
+b.textContent = lbl
+b.title = val === 'moment' ? '把同一天里的每个时刻都展开到主时间轴上' : '同一天的线索收在一起，并用内部小箭头标明间隔'
+b.onclick = () => saveTlPrefs({ ...tlPrefs, gran: val }, true)
+granWrap.appendChild(b)
+})
+nav.appendChild(granWrap)
+const optsBtn = document.createElement('button'); optsBtn.type = 'button'
+optsBtn.className = 'tnav-dir-btn' + (tlOptsOpen ? ' active' : '')
+optsBtn.textContent = '开关'
+optsBtn.title = '自由开启或关闭时间线的各项元素'
+optsBtn.onclick = e => { e.stopPropagation(); tlOptsOpen = !tlOptsOpen; renderTlOptsPopover(); renderTimelineNav() }
+nav.appendChild(optsBtn)
 const sep = document.createElement('span'); sep.className = 'tnav-arrow'; sep.textContent = '|'
 nav.appendChild(sep)
 currentZones.forEach((z, zi) => {
@@ -5362,11 +5607,12 @@ nav.appendChild(btn)
 })
 if ((tlPrefs.cuts && tlPrefs.cuts.length) || (tlPrefs.turns && tlPrefs.turns.length)) {
 const rst = document.createElement('button'); rst.type = 'button'; rst.className = 'tnav-dir-btn'
-rst.textContent = '复原'; rst.title = '清除所有自定义切断与拐弯'
-rst.onclick = () => saveTlPrefs({ ...tlPrefs, cuts: [], turns: [] })
+rst.textContent = '复原'; rst.title = '清除所有自定义断开与拐弯并恢复布局'
+rst.onclick = () => saveTlPrefs({ ...tlPrefs, cuts: [], turns: [] }, true)
 nav.appendChild(rst)
 }
 nav.classList.add('open')
+renderTlOptsPopover()
 }
 function focusZone(zi) {
 const z = currentZones[zi]
@@ -5761,8 +6007,24 @@ if (tid && tid !== fromId) openLinkDialog({ mode: 'new', fromId, toId: tid, colo
 document.addEventListener('pointermove', move); document.addEventListener('pointerup', up)
 drawStrings()
 }
+function syncLinkStyleUI() {
+document.querySelectorAll('.thread-swatch').forEach(sw => sw.classList.toggle('active', sw.dataset.color === chosenColor))
+document.querySelectorAll('[data-lstyle]').forEach(b => b.classList.toggle('active', b.dataset.lstyle === chosenLinkStyle))
+document.querySelectorAll('[data-larrow]').forEach(b => b.classList.toggle('active', b.dataset.larrow === chosenLinkArrow))
+const op = el('linkOpacityInput'), opv = el('linkOpacityVal')
+if (op) op.value = String(Math.round(chosenLinkOpacity * 100))
+if (opv) opv.textContent = `${Math.round(chosenLinkOpacity * 100)}%`
+const cv = el('linkCurveInput'), cvv = el('linkCurveVal')
+if (cv) cv.value = String(Math.round(chosenLinkCurve))
+if (cvv) cvv.textContent = chosenLinkCurve === 0 ? '自动' : `${chosenLinkCurve > 0 ? '+' : ''}${Math.round(chosenLinkCurve)}`
+}
 function openLinkDialog(opts) {
-editingLink = opts; chosenColor = opts.color || '#e0524c'
+editingLink = opts
+chosenColor = opts.color || '#e0524c'
+chosenLinkStyle = ['solid', 'dashed', 'dotted', 'double'].includes(opts.style) ? opts.style : 'solid'
+chosenLinkArrow = ['none', 'end', 'both'].includes(opts.arrow) ? opts.arrow : 'none'
+chosenLinkOpacity = typeof opts.opacity === 'number' ? Math.max(0.2, Math.min(1, opts.opacity)) : 0.82
+chosenLinkCurve = typeof opts.curve === 'number' ? Math.max(-240, Math.min(240, opts.curve)) : 0
 const isPick = opts.mode === 'pick'
 el('linkTargetRow').style.display = isPick ? 'block' : 'none'
 if (isPick) {
@@ -5786,8 +6048,9 @@ el('linkDialogTitle').textContent = opts.mode === 'edit' ? '编辑或剪断连�
 el('linkLabelInput').value = opts.label || ''
 el('linkDeleteBtn').style.display = opts.mode === 'edit' ? 'inline-flex' : 'none'
 el('linkConfirmBtn').textContent = opts.mode === 'edit' ? '保存' : '确认连接'
-document.querySelectorAll('.thread-swatch').forEach(sw => sw.classList.toggle('active', sw.dataset.color === chosenColor))
+syncLinkStyleUI()
 el('linkDialog').classList.add('open')
+drawStrings()
 setTimeout(() => (isPick ? el('linkTargetSelect') : el('linkLabelInput')).focus(), 20)
 }
 function svgEl(tag, attrs = {}) {
@@ -5799,10 +6062,25 @@ function getAnchorPos(id) {
 const pos = displayPositions[id]; if (!pos) return null
 return { x: pos.x + 128, y: pos.y }
 }
-function computeStringPath(a, b, idx) {
-const dist = Math.hypot(b.x - a.x, b.y - a.y)
-const sameRow = Math.abs(a.y - b.y) < 120
-const tallJump = Math.abs(a.y - b.y) > 260
+function computeStringPath(a, b, idx, customCurve) {
+const dx = b.x - a.x, dy = b.y - a.y
+const dist = Math.max(1, Math.hypot(dx, dy))
+const cv = typeof customCurve === 'number' ? customCurve : 0
+if (cv !== 0) {
+const nx = dy / dist, ny = -dx / dist
+const off = cv * 1.4
+const mx = (a.x + b.x) / 2 + nx * off
+const my = (a.y + b.y) / 2 + ny * off
+return {
+d: `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`,
+sd: `M ${a.x} ${a.y + 5} Q ${mx} ${my + 7} ${b.x} ${b.y + 5}`,
+lx: (a.x + 2 * mx + b.x) / 4,
+ly: (a.y + 2 * my + b.y) / 4
+}
+}
+const sameRow = Math.abs(dy) < 120
+const sameCol = Math.abs(dx) < 190
+const tallJump = Math.abs(dy) > 150
 if (sameRow) {
 const curve = -Math.min(96, Math.max(54, dist * 0.16)) - (idx % 3) * 14
 const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) + curve
@@ -5813,11 +6091,23 @@ lx: (a.x + 2 * mx + b.x) / 4,
 ly: (a.y + 2 * my + b.y) / 4
 }
 }
+if (tallJump && sameCol) {
+const side = (idx % 2 === 0 ? 1 : 1)
+const bow = Math.min(310, Math.max(235, Math.abs(dy) * 0.58)) * side
+const c1x = a.x + bow, c1y = a.y + dy * 0.16
+const c2x = b.x + bow * 0.96, c2y = a.y + dy * 0.84
+return {
+d: `M ${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}`,
+sd: `M ${a.x} ${a.y + 5} C ${c1x} ${c1y + 6}, ${c2x} ${c2y + 6}, ${b.x} ${b.y + 5}`,
+lx: (a.x + 3 * c1x + 3 * c2x + b.x) / 8,
+ly: (a.y + 3 * c1y + 3 * c2y + b.y) / 8
+}
+}
 if (tallJump) {
-const dir = (idx % 2 === 0 ? 1 : -1) * (b.x >= a.x ? 1 : -1)
+const dir = (idx % 2 === 0 ? 1 : -1) * (dx >= 0 ? 1 : -1)
 const bow = Math.min(180, Math.max(92, dist * 0.22)) * dir
-const c1x = a.x + bow, c1y = a.y + (b.y - a.y) * 0.28
-const c2x = b.x + bow * 0.65, c2y = a.y + (b.y - a.y) * 0.72
+const c1x = a.x + bow, c1y = a.y + dy * 0.28
+const c2x = b.x + bow * 0.65, c2y = a.y + dy * 0.72
 return {
 d: `M ${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}`,
 sd: `M ${a.x} ${a.y + 5} C ${c1x} ${c1y + 6}, ${c2x} ${c2y + 6}, ${b.x} ${b.y + 5}`,
@@ -5836,30 +6126,69 @@ ly: (a.y + 2 * my + b.y) / 4
 }
 function drawStrings() {
 const svg = el('boardStrings'); svg.innerHTML = ''
+const defs = svgEl('defs')
+const usedMarkers = new Set()
+const ensureArrowMarker = col => {
+const key = col.replace(/[^a-zA-Z0-9]/g, '') || 'def'
+if (usedMarkers.has(key)) return key
+usedMarkers.add(key)
+const mEnd = svgEl('marker', { id: `strArrEnd_${key}`, viewBox: '0 0 10 10', refX: '8.5', refY: '5', markerWidth: '6.5', markerHeight: '6.5', orient: 'auto-start-reverse' })
+mEnd.appendChild(svgEl('path', { d: 'M 0 1.2 L 9 5 L 0 8.8 z', fill: col }))
+defs.appendChild(mEnd)
+return key
+}
+svg.appendChild(defs)
+const bgGapColor = currentTheme === 'clean' ? '#f4f3ef' : (currentTheme === 'noir' ? '#080d17' : '#12181c')
 boardData.manualLinks.forEach((lnk, idx) => {
 const a = getAnchorPos(lnk.fromId), b = getAnchorPos(lnk.toId); if (!a || !b) return
-const { d, sd, lx, ly } = computeStringPath(a, b, idx)
-const color = lnk.color || '#e0524c'
-const isFocus = hoveredNodeId && (lnk.fromId === hoveredNodeId || lnk.toId === hoveredNodeId)
+const isEd = Boolean(editingLink && editingLink.mode === 'edit' && editingLink.id === lnk.id)
+const color = isEd ? chosenColor : (lnk.color || '#e0524c')
+const lStyle = isEd ? chosenLinkStyle : (lnk.style || 'solid')
+const lArrow = isEd ? chosenLinkArrow : (lnk.arrow || 'none')
+const baseOp = isEd ? chosenLinkOpacity : (typeof lnk.opacity === 'number' ? lnk.opacity : 0.82)
+const lCurve = isEd ? chosenLinkCurve : (typeof lnk.curve === 'number' ? lnk.curve : 0)
+const { d, sd, lx, ly } = computeStringPath(a, b, idx, lCurve)
+const isFocus = isEd || (hoveredNodeId && (lnk.fromId === hoveredNodeId || lnk.toId === hoveredNodeId))
 const dim = hoveredNodeId && !isFocus
-const lineOp = isFocus ? 1 : (dim ? 0.14 : 0.72)
-const lineW = isFocus ? 3.1 : 2.15
-const shOp = isFocus ? 0.65 : (dim ? 0.05 : 0.34)
+const lineOp = isFocus ? Math.max(0.45, Math.min(1, baseOp + 0.14)) : (dim ? Math.min(0.14, baseOp * 0.22) : baseOp)
+const lineW = lStyle === 'double' ? (isFocus ? 6.4 : 5.4) : (isFocus ? 3.2 : 2.3)
+const shOp = isFocus ? 0.55 * lineOp : (dim ? 0.04 : 0.28 * lineOp)
 svg.appendChild(svgEl('path', { d: sd, fill: 'none', stroke: 'rgba(0,0,0,0.32)', 'stroke-width': lineW + 0.8, opacity: shOp }))
-svg.appendChild(svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': lineW, 'stroke-linecap': 'round', opacity: lineOp }))
+const pathAttrs = { d, fill: 'none', stroke: color, 'stroke-width': lineW, 'stroke-linecap': 'round', opacity: lineOp }
+if (lStyle === 'dashed') pathAttrs['stroke-dasharray'] = '9 6'
+else if (lStyle === 'dotted') pathAttrs['stroke-dasharray'] = '2.5 6.5'
+if (lArrow === 'end' || lArrow === 'both') {
+const mk = ensureArrowMarker(color)
+pathAttrs['marker-end'] = `url(#strArrEnd_${mk})`
+if (lArrow === 'both') pathAttrs['marker-start'] = `url(#strArrEnd_${mk})`
+}
+svg.appendChild(svgEl('path', pathAttrs))
+if (lStyle === 'double') {
+svg.appendChild(svgEl('path', { d, fill: 'none', stroke: bgGapColor, 'stroke-width': isFocus ? 2.4 : 2, 'stroke-linecap': 'round', opacity: Math.min(1, lineOp + 0.1) }))
+}
 svg.appendChild(svgEl('circle', { cx: a.x, cy: a.y, r: isFocus ? 4.5 : 3.6, fill: color, opacity: lineOp }))
 svg.appendChild(svgEl('circle', { cx: b.x, cy: b.y, r: isFocus ? 4.5 : 3.6, fill: color, opacity: lineOp }))
+const openEdit = e => {
+e.stopPropagation()
+openLinkDialog({
+mode: 'edit', id: lnk.id, fromId: lnk.fromId, toId: lnk.toId,
+color: lnk.color || '#e0524c', label: lnk.label || '',
+style: lnk.style || 'solid', arrow: lnk.arrow || 'none',
+opacity: typeof lnk.opacity === 'number' ? lnk.opacity : 0.82,
+curve: typeof lnk.curve === 'number' ? lnk.curve : 0
+})
+}
 const hit = svgEl('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 16, class: 'string-hit' })
-hit.addEventListener('click', e => { e.stopPropagation(); openLinkDialog({ mode: 'edit', id: lnk.id, fromId: lnk.fromId, toId: lnk.toId, color, label: lnk.label || '' }) })
+hit.addEventListener('click', openEdit)
 svg.appendChild(hit)
 if (lnk.label) {
 const txt = lnk.label.length > 10 ? lnk.label.slice(0, 10) + '…' : lnk.label
 const w = Math.max(48, txt.length * 11 + 16)
-const g = svgEl('g', { class: 'string-tag', opacity: isFocus ? 1 : (dim ? 0.16 : 0.88) })
+const g = svgEl('g', { class: 'string-tag', opacity: isFocus ? 1 : (dim ? 0.16 : Math.max(0.45, Math.min(1, baseOp + 0.12))) })
 g.appendChild(svgEl('rect', { x: lx - w / 2, y: ly - 11, width: w, height: 22, rx: 11, fill: currentTheme === 'clean' ? '#ffffff' : '#182228', stroke: color, 'stroke-width': isFocus ? 1.8 : 1.3 }))
 const t = svgEl('text', { x: lx, y: ly + 4, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: currentTheme === 'clean' ? '#1e2328' : '#eef4f6' })
 t.textContent = txt; g.appendChild(t)
-g.addEventListener('click', e => { e.stopPropagation(); openLinkDialog({ mode: 'edit', id: lnk.id, fromId: lnk.fromId, toId: lnk.toId, color, label: lnk.label || '' }) })
+g.addEventListener('click', openEdit)
 svg.appendChild(g)
 }
 })
@@ -6069,7 +6398,7 @@ myLinks.forEach(ml => {
 const other = sorted.find(c => c.id === (ml.fromId === clue.id ? ml.toId : ml.fromId))
 const ch = document.createElement('span'); ch.className = 'chip clickable'; ch.style.borderColor = ml.color || '#e0524c'
 ch.textContent = `${ml.label || '连线'} → ${other ? other.title : '其他卡片'}`
-ch.onclick = () => openLinkDialog({ mode: 'edit', id: ml.id, fromId: ml.fromId, toId: ml.toId, color: ml.color, label: ml.label })
+ch.onclick = () => openLinkDialog({ mode: 'edit', id: ml.id, fromId: ml.fromId, toId: ml.toId, color: ml.color, label: ml.label, style: ml.style, arrow: ml.arrow, opacity: ml.opacity, curve: ml.curve })
 cl.appendChild(ch)
 })
 body.appendChild(cl)
@@ -6588,6 +6917,7 @@ if (isMap) {
 if (linkMode) setLinkMode(false)
 el('emptyHero').style.display = 'none'
 if (el('timelineNav')) el('timelineNav').classList.remove('open')
+if (el('tlOptsPopover')) { tlOptsOpen = false; el('tlOptsPopover').classList.remove('open') }
 if (el('timelineLayer')) el('timelineLayer').innerHTML = ''
 if (el('timelineCtrlLayer')) el('timelineCtrlLayer').innerHTML = ''
 renderMapView()
@@ -6838,8 +7168,18 @@ await saveCluesChange([rec], [], null, null, np)
 renderGalleryTab(); showToast(`已新建单证物「${name}」`)
 }
 el('newItemNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el('createItemBtn').click() } })
-document.querySelectorAll('.thread-swatch').forEach(sw => { sw.onclick = () => { chosenColor = sw.dataset.color; document.querySelectorAll('.thread-swatch').forEach(x => x.classList.toggle('active', x === sw)) } })
-el('linkCancelBtn').onclick = () => { editingLink = null; el('linkDialog').classList.remove('open') }
+document.querySelectorAll('.thread-swatch').forEach(sw => { sw.onclick = () => { chosenColor = sw.dataset.color; document.querySelectorAll('.thread-swatch').forEach(x => x.classList.toggle('active', x === sw)); drawStrings() } })
+document.querySelectorAll('[data-lstyle]').forEach(b => { b.onclick = () => { chosenLinkStyle = b.dataset.lstyle; syncLinkStyleUI(); drawStrings() } })
+document.querySelectorAll('[data-larrow]').forEach(b => { b.onclick = () => { chosenLinkArrow = b.dataset.larrow; syncLinkStyleUI(); drawStrings() } })
+document.querySelectorAll('[data-lcurve]').forEach(b => { b.onclick = () => { chosenLinkCurve = parseInt(b.dataset.lcurve, 10) || 0; syncLinkStyleUI(); drawStrings() } })
+if (el('linkOpacityInput')) el('linkOpacityInput').addEventListener('input', e => { chosenLinkOpacity = Math.max(0.2, Math.min(1, (parseInt(e.target.value, 10) || 82) / 100)); const v = el('linkOpacityVal'); if (v) v.textContent = `${Math.round(chosenLinkOpacity * 100)}%`; drawStrings() })
+if (el('linkCurveInput')) el('linkCurveInput').addEventListener('input', e => { chosenLinkCurve = Math.max(-240, Math.min(240, parseInt(e.target.value, 10) || 0)); const v = el('linkCurveVal'); if (v) v.textContent = chosenLinkCurve === 0 ? '自动' : `${chosenLinkCurve > 0 ? '+' : ''}${Math.round(chosenLinkCurve)}`; drawStrings() })
+document.addEventListener('pointerdown', e => {
+if (tlOptsOpen && !e.target.closest('#tlOptsPopover, #timelineNav')) {
+tlOptsOpen = false; renderTlOptsPopover(); renderTimelineNav()
+}
+})
+el('linkCancelBtn').onclick = () => { editingLink = null; el('linkDialog').classList.remove('open'); drawStrings() }
 el('linkDeleteBtn').onclick = async () => {
 if (!editingLink || !editingLink.id) return
 const nl = boardData.manualLinks.filter(l => l.id !== editingLink.id)
@@ -6854,9 +7194,10 @@ if (editingLink.mode !== 'edit' && (!toId || toId === editingLink.fromId)) {
 showToast('请选择另一张要连接的卡片')
 return
 }
+const lProps = { label, color: chosenColor, style: chosenLinkStyle, arrow: chosenLinkArrow, opacity: chosenLinkOpacity, curve: chosenLinkCurve }
 const nl = editingLink.mode === 'edit'
-? boardData.manualLinks.map(l => l.id === editingLink.id ? { ...l, label, color: chosenColor } : l)
-: [...boardData.manualLinks, { id: 'l_' + Date.now().toString(36), fromId: editingLink.fromId, toId, label, color: chosenColor }]
+? boardData.manualLinks.map(l => l.id === editingLink.id ? { ...l, ...lProps } : l)
+: [...boardData.manualLinks, { id: 'l_' + Date.now().toString(36), fromId: editingLink.fromId, toId, ...lProps }]
 editingLink = null; el('linkDialog').classList.remove('open'); await saveConfigChange(nl, null, null)
 if (selectedDetailId) openDetailDrawer(selectedDetailId); showToast('已连接')
 }
