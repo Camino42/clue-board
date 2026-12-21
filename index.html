@@ -684,8 +684,11 @@ z-index:14;
 pointer-events:none;
 overflow:visible;
 }
-.string-hit{pointer-events:stroke;cursor:pointer;}
-.string-tag{pointer-events:all;cursor:pointer;}
+.string-hit{pointer-events:stroke;cursor:grab;touch-action:none;}
+.string-tag{pointer-events:all;cursor:grab;touch-action:none;}
+.string-curve-handle{pointer-events:all;cursor:grab;touch-action:none;opacity:0.42;transition:opacity 0.14s,r 0.14s;}
+.string-curve-handle:hover,.string-curve-handle.active{opacity:1;}
+body.curving-link,body.curving-link *{cursor:grabbing !important;user-select:none !important;}
 .hud-top-left{
 position:fixed;
 top:calc(var(--ei-safe-top,0px) + 18px);
@@ -2589,7 +2592,7 @@ font-size:12.5px;z-index:150;opacity:0;pointer-events:none;transition:opacity 0.
 <div class="link-ctrl-row">
 <span class="link-ctrl-lbl">弧度</span>
 <div class="link-range-wrap">
-<input type="range" id="linkCurveInput" min="-240" max="240" step="10" value="0">
+<input type="range" id="linkCurveInput" min="-420" max="420" step="10" value="0">
 <span class="link-val" id="linkCurveVal">自动</span>
 </div>
 </div>
@@ -2873,6 +2876,7 @@ let view = { x: 0, y: 0, scale: 1 }
 let draft = null, splitDrafts = null, splitMode = null
 let uploadTarget = null, descTarget = null, hoveredNodeId = null, selectedDetailId = null
 let dragLinkState = null, editingLink = null, chosenColor = '#e0524c'
+let curveDragState = null
 let chosenLinkStyle = 'solid', chosenLinkArrow = 'none', chosenLinkOpacity = 0.82, chosenLinkCurve = 0
 let linkMode = false, linkSourceId = null, linkHoverPt = null
 let mapRouteMode = false, mapRouteSource = null, editingRoute = null, chosenRouteColor = '#e0524c'
@@ -6024,7 +6028,7 @@ chosenColor = opts.color || '#e0524c'
 chosenLinkStyle = ['solid', 'dashed', 'dotted', 'double'].includes(opts.style) ? opts.style : 'solid'
 chosenLinkArrow = ['none', 'end', 'both'].includes(opts.arrow) ? opts.arrow : 'none'
 chosenLinkOpacity = typeof opts.opacity === 'number' ? Math.max(0.2, Math.min(1, opts.opacity)) : 0.82
-chosenLinkCurve = typeof opts.curve === 'number' ? Math.max(-240, Math.min(240, opts.curve)) : 0
+chosenLinkCurve = typeof opts.curve === 'number' ? Math.max(-420, Math.min(420, opts.curve)) : 0
 const isPick = opts.mode === 'pick'
 el('linkTargetRow').style.display = isPick ? 'block' : 'none'
 if (isPick) {
@@ -6124,6 +6128,57 @@ lx: (a.x + 2 * mx + b.x) / 4,
 ly: (a.y + 2 * my + b.y) / 4
 }
 }
+function calcLinkCurveFromPoint(a, b, pt) {
+const dx = b.x - a.x, dy = b.y - a.y
+const dist = Math.max(1, Math.hypot(dx, dy))
+const nx = dy / dist, ny = -dx / dist
+const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
+const proj = (pt.x - mx) * nx + (pt.y - my) * ny
+const raw = Math.round(proj / 0.7)
+const clamped = Math.max(-420, Math.min(420, raw))
+return Math.abs(clamped) < 12 ? 0 : clamped
+}
+function startDragLinkCurve(e, lnk, a, b, openEditFn) {
+if (e.button !== 0 || linkMode || dragLinkState) return
+e.stopPropagation()
+e.preventDefault()
+const sx = e.clientX, sy = e.clientY
+const origCurve = typeof lnk.curve === 'number' ? lnk.curve : 0
+let moved = false
+let latestCurve = origCurve
+const move = ev => {
+if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) {
+moved = true
+document.body.classList.add('curving-link')
+}
+if (!moved) return
+const pt = getWorldPoint(ev.clientX, ev.clientY)
+latestCurve = calcLinkCurveFromPoint(a, b, pt)
+curveDragState = { id: lnk.id, curve: latestCurve }
+drawStrings()
+}
+const up = async ev => {
+document.removeEventListener('pointermove', move)
+document.removeEventListener('pointerup', up)
+document.body.classList.remove('curving-link')
+const wasMoved = moved
+curveDragState = null
+if (wasMoved) {
+if (latestCurve !== origCurve) {
+const nl = boardData.manualLinks.map(l => l.id === lnk.id ? { ...l, curve: latestCurve } : l)
+await saveConfigChange(nl, null, null)
+showToast(latestCurve === 0 ? '已恢复自动避让弧度' : `已调整弧度为 ${latestCurve > 0 ? '+' : ''}${latestCurve}`)
+} else {
+drawStrings()
+}
+} else {
+drawStrings()
+if (openEditFn) openEditFn(ev)
+}
+}
+document.addEventListener('pointermove', move)
+document.addEventListener('pointerup', up)
+}
 function drawStrings() {
 const svg = el('boardStrings'); svg.innerHTML = ''
 const defs = svgEl('defs')
@@ -6141,19 +6196,24 @@ svg.appendChild(defs)
 const bgGapColor = currentTheme === 'clean' ? '#f4f3ef' : (currentTheme === 'noir' ? '#080d17' : '#12181c')
 boardData.manualLinks.forEach((lnk, idx) => {
 const a = getAnchorPos(lnk.fromId), b = getAnchorPos(lnk.toId); if (!a || !b) return
+const isCurveDrag = Boolean(curveDragState && curveDragState.id === lnk.id)
 const isEd = Boolean(editingLink && editingLink.mode === 'edit' && editingLink.id === lnk.id)
 const color = isEd ? chosenColor : (lnk.color || '#e0524c')
 const lStyle = isEd ? chosenLinkStyle : (lnk.style || 'solid')
 const lArrow = isEd ? chosenLinkArrow : (lnk.arrow || 'none')
 const baseOp = isEd ? chosenLinkOpacity : (typeof lnk.opacity === 'number' ? lnk.opacity : 0.82)
-const lCurve = isEd ? chosenLinkCurve : (typeof lnk.curve === 'number' ? lnk.curve : 0)
+const lCurve = isCurveDrag ? curveDragState.curve : (isEd ? chosenLinkCurve : (typeof lnk.curve === 'number' ? lnk.curve : 0))
 const { d, sd, lx, ly } = computeStringPath(a, b, idx, lCurve)
-const isFocus = isEd || (hoveredNodeId && (lnk.fromId === hoveredNodeId || lnk.toId === hoveredNodeId))
+const isFocus = isCurveDrag || isEd || (hoveredNodeId && (lnk.fromId === hoveredNodeId || lnk.toId === hoveredNodeId))
 const dim = hoveredNodeId && !isFocus
 const lineOp = isFocus ? Math.max(0.45, Math.min(1, baseOp + 0.14)) : (dim ? Math.min(0.14, baseOp * 0.22) : baseOp)
 const lineW = lStyle === 'double' ? (isFocus ? 6.4 : 5.4) : (isFocus ? 3.2 : 2.3)
 const shOp = isFocus ? 0.55 * lineOp : (dim ? 0.04 : 0.28 * lineOp)
 svg.appendChild(svgEl('path', { d: sd, fill: 'none', stroke: 'rgba(0,0,0,0.32)', 'stroke-width': lineW + 0.8, opacity: shOp }))
+if (isCurveDrag) {
+const chordMx = (a.x + b.x) / 2, chordMy = (a.y + b.y) / 2
+svg.appendChild(svgEl('line', { x1: chordMx, y1: chordMy, x2: lx, y2: ly, stroke: color, 'stroke-width': 1.2, 'stroke-dasharray': '4 4', opacity: 0.6 }))
+}
 const pathAttrs = { d, fill: 'none', stroke: color, 'stroke-width': lineW, 'stroke-linecap': 'round', opacity: lineOp }
 if (lStyle === 'dashed') pathAttrs['stroke-dasharray'] = '9 6'
 else if (lStyle === 'dotted') pathAttrs['stroke-dasharray'] = '2.5 6.5'
@@ -6169,7 +6229,7 @@ svg.appendChild(svgEl('path', { d, fill: 'none', stroke: bgGapColor, 'stroke-wid
 svg.appendChild(svgEl('circle', { cx: a.x, cy: a.y, r: isFocus ? 4.5 : 3.6, fill: color, opacity: lineOp }))
 svg.appendChild(svgEl('circle', { cx: b.x, cy: b.y, r: isFocus ? 4.5 : 3.6, fill: color, opacity: lineOp }))
 const openEdit = e => {
-e.stopPropagation()
+if (e && typeof e.stopPropagation === 'function') e.stopPropagation()
 openLinkDialog({
 mode: 'edit', id: lnk.id, fromId: lnk.fromId, toId: lnk.toId,
 color: lnk.color || '#e0524c', label: lnk.label || '',
@@ -6179,8 +6239,25 @@ curve: typeof lnk.curve === 'number' ? lnk.curve : 0
 })
 }
 const hit = svgEl('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 16, class: 'string-hit' })
-hit.addEventListener('click', openEdit)
+const hitT = svgEl('title'); hitT.textContent = '拖动调整弧度 · 点击编辑连线'; hit.appendChild(hitT)
+hit.addEventListener('pointerdown', e => startDragLinkCurve(e, lnk, a, b, openEdit))
 svg.appendChild(hit)
+const handleY = lnk.label ? (ly - 20) : ly
+const handle = svgEl('circle', {
+cx: lx, cy: handleY, r: isCurveDrag ? 7 : 5.5,
+fill: currentTheme === 'clean' ? '#ffffff' : '#182228',
+stroke: color, 'stroke-width': isCurveDrag ? 2.4 : 1.8,
+class: 'string-curve-handle' + (isCurveDrag || isEd ? ' active' : '')
+})
+const hTitle = svgEl('title'); hTitle.textContent = '拖动调整弧度 · 双击恢复自动避让'; handle.appendChild(hTitle)
+handle.addEventListener('pointerdown', e => startDragLinkCurve(e, lnk, a, b, null))
+handle.addEventListener('dblclick', async e => {
+e.stopPropagation()
+const nl = boardData.manualLinks.map(l => l.id === lnk.id ? { ...l, curve: 0 } : l)
+await saveConfigChange(nl, null, null)
+showToast('已恢复自动避让弧度')
+})
+svg.appendChild(handle)
 if (lnk.label) {
 const txt = lnk.label.length > 10 ? lnk.label.slice(0, 10) + '…' : lnk.label
 const w = Math.max(48, txt.length * 11 + 16)
@@ -6188,8 +6265,19 @@ const g = svgEl('g', { class: 'string-tag', opacity: isFocus ? 1 : (dim ? 0.16 :
 g.appendChild(svgEl('rect', { x: lx - w / 2, y: ly - 11, width: w, height: 22, rx: 11, fill: currentTheme === 'clean' ? '#ffffff' : '#182228', stroke: color, 'stroke-width': isFocus ? 1.8 : 1.3 }))
 const t = svgEl('text', { x: lx, y: ly + 4, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: currentTheme === 'clean' ? '#1e2328' : '#eef4f6' })
 t.textContent = txt; g.appendChild(t)
-g.addEventListener('click', openEdit)
+const gTitle = svgEl('title'); gTitle.textContent = '拖动调整弧度 · 点击编辑连线'; g.appendChild(gTitle)
+g.addEventListener('pointerdown', e => startDragLinkCurve(e, lnk, a, b, openEdit))
 svg.appendChild(g)
+}
+if (isCurveDrag) {
+const badgeTxt = lCurve === 0 ? '自动避让' : `弧度 ${lCurve > 0 ? '+' : ''}${lCurve}`
+const bw = badgeTxt.length * 10 + 18
+const by = lnk.label ? (ly + 24) : (ly - 22)
+const bg = svgEl('g', { style: 'pointer-events:none;' })
+bg.appendChild(svgEl('rect', { x: lx - bw / 2, y: by - 10, width: bw, height: 20, rx: 10, fill: '#0f1720', stroke: color, 'stroke-width': 1.2, opacity: 0.92 }))
+const bt = svgEl('text', { x: lx, y: by + 3.5, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#f4f7f9' })
+bt.textContent = badgeTxt; bg.appendChild(bt)
+svg.appendChild(bg)
 }
 })
 const previewLink = dragLinkState
@@ -6934,7 +7022,7 @@ if (el('pane-gallery').classList.contains('active')) renderGalleryTab()
 function bindCanvasPanZoom() {
 const vp = el('boardViewport')
 vp.addEventListener('pointerdown', e => {
-if (e.button !== 0 || e.target.closest('.clue-card, .string-tag, .string-hit, .zone-header, .subzone-label, .map-pin, .map-route-hit, .map-route-tag, .tl-gap-ctrl, .tl-act-btn')) return
+if (e.button !== 0 || e.target.closest('.clue-card, .string-tag, .string-hit, .string-curve-handle, .zone-header, .subzone-label, .map-pin, .map-route-hit, .map-route-tag, .tl-gap-ctrl, .tl-act-btn')) return
 const sx = e.clientX, sy = e.clientY, ox = view.x, oy = view.y
 let dragged = false
 vp.classList.add('panning'); vp.setPointerCapture(e.pointerId)
@@ -7173,7 +7261,7 @@ document.querySelectorAll('[data-lstyle]').forEach(b => { b.onclick = () => { ch
 document.querySelectorAll('[data-larrow]').forEach(b => { b.onclick = () => { chosenLinkArrow = b.dataset.larrow; syncLinkStyleUI(); drawStrings() } })
 document.querySelectorAll('[data-lcurve]').forEach(b => { b.onclick = () => { chosenLinkCurve = parseInt(b.dataset.lcurve, 10) || 0; syncLinkStyleUI(); drawStrings() } })
 if (el('linkOpacityInput')) el('linkOpacityInput').addEventListener('input', e => { chosenLinkOpacity = Math.max(0.2, Math.min(1, (parseInt(e.target.value, 10) || 82) / 100)); const v = el('linkOpacityVal'); if (v) v.textContent = `${Math.round(chosenLinkOpacity * 100)}%`; drawStrings() })
-if (el('linkCurveInput')) el('linkCurveInput').addEventListener('input', e => { chosenLinkCurve = Math.max(-240, Math.min(240, parseInt(e.target.value, 10) || 0)); const v = el('linkCurveVal'); if (v) v.textContent = chosenLinkCurve === 0 ? '自动' : `${chosenLinkCurve > 0 ? '+' : ''}${Math.round(chosenLinkCurve)}`; drawStrings() })
+if (el('linkCurveInput')) el('linkCurveInput').addEventListener('input', e => { chosenLinkCurve = Math.max(-420, Math.min(420, parseInt(e.target.value, 10) || 0)); const v = el('linkCurveVal'); if (v) v.textContent = chosenLinkCurve === 0 ? '自动' : `${chosenLinkCurve > 0 ? '+' : ''}${Math.round(chosenLinkCurve)}`; drawStrings() })
 document.addEventListener('pointerdown', e => {
 if (tlOptsOpen && !e.target.closest('#tlOptsPopover, #timelineNav')) {
 tlOptsOpen = false; renderTlOptsPopover(); renderTimelineNav()
