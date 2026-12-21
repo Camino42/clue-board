@@ -5188,7 +5188,7 @@ el('backendBackdrop').classList.remove('open')
 await saveCluesChange([c1, c2, c3, p1, i1], [], links, null, nextProfiles)
 showToast('已载入演示案例，试试切换顶部聚集方式和拖拽拉线！')
 }
-function getAnchorPos(z) {
+function getTimelineAnchorPos(z) {
 if (!z) return { x: 0, y: 0, mode: 'left' }
 if (z.anchorMode === 'top') return { x: Math.round(z.x + z.w / 2), y: Math.round(z.y - 44), mode: 'top' }
 return { x: Math.round(z.x - 48), y: Math.round(z.y + Math.min(z.h, 180) / 2), mode: 'left' }
@@ -5219,7 +5219,7 @@ currentZones.forEach(z => { maxW = Math.max(maxW, z.x + z.w + 260); maxH = Math.
 svg.setAttribute('width', String(maxW)); svg.setAttribute('height', String(maxH))
 layer.appendChild(svg)
 tl.gaps.forEach(g => {
-const p1 = getAnchorPos(currentZones[g.fromZoneIdx]), p2 = getAnchorPos(currentZones[g.toZoneIdx])
+const p1 = getTimelineAnchorPos(currentZones[g.fromZoneIdx]), p2 = getTimelineAnchorPos(currentZones[g.toZoneIdx])
 const midX = Math.round((p1.x + p2.x) / 2), midY = Math.round((p1.y + p2.y) / 2)
 if (!g.isCut) {
 const { d } = buildOrthoPath(p1, p2)
@@ -5273,7 +5273,7 @@ layer.appendChild(ctrl)
 })
 tl.anchors.forEach(a => {
 const z = currentZones[a.zoneIdx]; if (!z) return
-const pt = getAnchorPos(z)
+const pt = getTimelineAnchorPos(z)
 const tick = document.createElement('div')
 tick.className = `tl-tick ${a.precision}`
 if (pt.mode === 'top') {
