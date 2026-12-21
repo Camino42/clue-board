@@ -1901,6 +1901,356 @@
       }
     }
 
+    /* ============ 时间轴视图（垂直主轴 + 跨度标记 + 精度徽章 + 顶部跳转） ============ */
+    .timeline-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .tl-spine {
+      position: absolute;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent-time) 35%, transparent), var(--accent-time) 12%, var(--accent-time) 88%, color-mix(in srgb, var(--accent-time) 35%, transparent));
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent-time) 28%, transparent);
+    }
+    .tl-spine.dashed {
+      width: 0;
+      background: none;
+      box-shadow: none;
+      border-left: 2.5px dashed color-mix(in srgb, var(--zone-sub) 55%, transparent);
+    }
+    .tl-dot {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      margin-left: -8px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: var(--accent-time);
+      border: 3px solid var(--canvas-bg);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-time) 45%, transparent), 0 0 14px color-mix(in srgb, var(--accent-time) 35%, transparent);
+    }
+    .tl-dot.era {
+      background: var(--accent-place);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-place) 45%, transparent), 0 0 14px color-mix(in srgb, var(--accent-place) 30%, transparent);
+    }
+    .tl-dot.missingYear {
+      background: var(--warn-fg);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn-fg) 48%, transparent), 0 0 14px color-mix(in srgb, var(--warn-fg) 26%, transparent);
+    }
+    .tl-dot.fuzzy,
+    .tl-dot.undated {
+      background: var(--canvas-bg);
+      border: 2.5px dashed color-mix(in srgb, var(--zone-sub) 82%, transparent);
+      box-shadow: none;
+    }
+    .tl-tick {
+      position: absolute;
+      height: 2px;
+      background: color-mix(in srgb, var(--accent-time) 52%, transparent);
+      border-radius: 999px;
+    }
+    .tl-tick.era { background: color-mix(in srgb, var(--accent-place) 52%, transparent); }
+    .tl-tick.missingYear { background: color-mix(in srgb, var(--warn-fg) 52%, transparent); }
+    .tl-tick.fuzzy,
+    .tl-tick.undated {
+      height: 0;
+      background: none;
+      border-top: 2px dashed color-mix(in srgb, var(--zone-sub) 52%, transparent);
+    }
+    .tl-anchor {
+      position: absolute;
+      width: 176px;
+      text-align: right;
+      transform: translateY(-50%);
+      padding-right: 4px;
+    }
+    .tl-anchor-date {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--zone-title);
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .tl-anchor-meta {
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tl-prec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent-time) 16%, transparent);
+      color: var(--accent-time);
+      border: 1px solid color-mix(in srgb, var(--accent-time) 32%, transparent);
+    }
+    .tl-prec-badge.era {
+      background: color-mix(in srgb, var(--accent-place) 16%, transparent);
+      color: var(--accent-place);
+      border-color: color-mix(in srgb, var(--accent-place) 32%, transparent);
+    }
+    .tl-prec-badge.missingYear {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: color-mix(in srgb, var(--warn-fg) 36%, transparent);
+    }
+    .tl-prec-badge.fuzzy,
+    .tl-prec-badge.undated {
+      background: color-mix(in srgb, var(--zone-sub) 14%, transparent);
+      color: var(--zone-sub);
+      border-color: color-mix(in srgb, var(--zone-sub) 28%, transparent);
+    }
+    .tl-anchor-range {
+      font-size: 11.5px;
+      color: var(--zone-sub);
+      font-family: var(--font-mono);
+      margin-top: 4px;
+    }
+    .tl-gap-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: var(--panel-bg);
+      color: var(--zone-sub);
+      border: 1px solid var(--zone-border);
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+    .tl-gap-pill.major {
+      color: var(--accent-time);
+      border-color: color-mix(in srgb, var(--accent-time) 38%, var(--zone-border));
+      background: color-mix(in srgb, var(--accent-time) 10%, var(--panel-bg));
+    }
+    .tl-gap-pill.major .tl-slash {
+      font-weight: 800;
+      letter-spacing: -1px;
+      opacity: 0.9;
+    }
+    .tl-gap-pill.fuzzy {
+      border-style: dashed;
+    }
+    .tl-divider {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--zone-sub);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .tl-divider::before,
+    .tl-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--zone-border), transparent);
+    }
+    .tl-divider::before { max-width: 60px; }
+    .tl-seq-arrow {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-time);
+      background: var(--panel-bg);
+      border: 1px solid color-mix(in srgb, var(--accent-time) 38%, var(--zone-border));
+      box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.4);
+      z-index: 4;
+    }
+    .cluster-zone.timeline-row {
+      border-left: 3px solid var(--accent-time);
+    }
+    .cluster-zone.timeline-row.prec-era {
+      border-left-color: var(--accent-place);
+    }
+    .cluster-zone.timeline-row.prec-missingYear {
+      border-left-color: var(--warn-fg);
+    }
+    .cluster-zone.timeline-row.prec-fuzzy,
+    .cluster-zone.timeline-row.prec-undated {
+      border-style: dashed;
+      border-left-width: 2px;
+      border-left-color: color-mix(in srgb, var(--zone-sub) 65%, transparent);
+    }
+    .cluster-zone.timeline-row.prec-archive {
+      border-left: 3px solid color-mix(in srgb, var(--zone-sub) 45%, transparent);
+      opacity: 0.94;
+    }
+    .cluster-zone.zone-pulse {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-time) 55%, transparent), 0 18px 42px -16px color-mix(in srgb, var(--accent-time) 38%, transparent);
+    }
+    .card-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      background: color-mix(in srgb, var(--accent-time) 15%, transparent);
+      color: var(--accent-time);
+      border: 1px solid color-mix(in srgb, var(--accent-time) 30%, transparent);
+      margin-left: auto;
+      margin-right: 6px;
+    }
+    .card-clock-pill.missingYear {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: color-mix(in srgb, var(--warn-fg) 32%, transparent);
+    }
+    .timeline-nav {
+      position: fixed;
+      top: calc(var(--ei-safe-top, 0px) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      max-width: min(86vw, 920px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.5);
+    }
+    .timeline-nav::-webkit-scrollbar { display: none; }
+    .timeline-nav.open { display: flex; }
+    body.map-mode .timeline-nav { display: none !important; }
+    .tnav-chip {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--hud-fg);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s;
+    }
+    .tnav-chip:hover {
+      background: color-mix(in srgb, var(--accent-time) 14%, transparent);
+      border-color: color-mix(in srgb, var(--accent-time) 30%, transparent);
+    }
+    .tnav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-time);
+      flex: none;
+    }
+    .tnav-dot.era { background: var(--accent-place); }
+    .tnav-dot.missingYear { background: var(--warn-fg); }
+    .tnav-dot.fuzzy, .tnav-dot.undated { background: transparent; border: 1.5px dashed var(--zone-sub); }
+    .tnav-dot.archive { background: var(--zone-sub); }
+    .tnav-cnt {
+      font-size: 10.5px;
+      color: var(--hud-muted);
+      font-weight: 500;
+    }
+    .tnav-arrow {
+      color: var(--hud-muted);
+      font-size: 10px;
+      user-select: none;
+      flex: none;
+    }
+    @media (max-width: 768px) {
+      .timeline-nav {
+        top: calc(var(--ei-safe-top, 0px) + 60px);
+        max-width: calc(100vw - 20px);
+      }
+      .tnav-chip { min-height: 36px; font-size: 13px; padding: 4px 12px; }
+    }
+
+    .draft-extra-panel {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--panel-surface);
+      border: 1px solid color-mix(in srgb, var(--accent-item) 28%, var(--panel-border));
+    }
+    .dep-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--card-fg);
+    }
+    .dep-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dep-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--accent-time) 15%, transparent);
+      color: var(--accent-time);
+      border: 1px solid color-mix(in srgb, var(--accent-time) 30%, transparent);
+    }
+    .dep-badge.item { background: color-mix(in srgb, var(--accent-item) 15%, transparent); color: var(--accent-item); border-color: color-mix(in srgb, var(--accent-item) 30%, transparent); }
+    .dep-badge.rel { background: color-mix(in srgb, var(--accent-person) 15%, transparent); color: var(--accent-person); border-color: color-mix(in srgb, var(--accent-person) 30%, transparent); }
+    .dep-sec-title { font-size: 11.5px; font-weight: 700; color: var(--hud-muted); margin: 8px 0 4px; }
+    .dep-list { display: flex; flex-direction: column; gap: 5px; }
+    .dep-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--panel-border);
+      font-size: 12px;
+      color: var(--card-fg);
+      cursor: pointer;
+    }
+    .dep-row input[type="checkbox"] { width: auto; min-height: auto; margin-top: 2px; flex: none; accent-color: var(--primary); }
+    .dep-row-body { flex: 1; min-width: 0; line-height: 1.45; }
+    .dep-row-body strong { color: var(--card-fg); }
+    .dep-meta { color: var(--hud-muted); font-size: 11.5px; margin-top: 2px; }
+
     .drawer-panel,
     .dialog-card {
       box-shadow: var(--elev-overlay, 0 24px 60px rgba(0, 0, 0, 0.5));
@@ -1921,6 +2271,7 @@
   <!-- 全屏无限画布 -->
   <div class="board-viewport" id="boardViewport">
     <div class="board-world" id="boardWorld">
+      <div class="timeline-layer" id="timelineLayer"></div>
       <div class="zones-layer" id="zonesLayer"></div>
       <div class="nodes-layer" id="nodesLayer"></div>
       <svg class="board-strings" id="boardStrings"></svg>
@@ -2016,6 +2367,9 @@
     <span class="lm-text" id="linkModeText">连线模式：点击第一张卡片作为起点</span>
     <button type="button" class="btn small" id="exitLinkModeBtn">退出</button>
   </div>
+
+  <!-- 时间轴模式悬浮快速跳转条 -->
+  <nav class="timeline-nav" id="timelineNav" aria-label="时间轴快速跳转"></nav>
 
   <!-- 左下状态 -->
   <div class="hud-bottom-left">
@@ -2139,6 +2493,8 @@
               </div>
             </div>
 
+            <div id="draftExtraPanel" class="draft-extra-panel" style="display:none;"></div>
+
             <div id="splitDraftView" style="display:none;"></div>
 
             <details class="raw-preview" open>
@@ -2148,6 +2504,7 @@
 
             <div class="btn-row">
               <button class="btn primary" id="saveClueBtn">挂上线索板</button>
+              <button class="btn" id="importExtraOnlyBtn" style="display:none;">仅导入档案/关系/证物</button>
               <button class="btn" id="cancelDraftBtn2">放弃草稿</button>
             </div>
           </div>
@@ -2480,6 +2837,7 @@
     let displayPositions = {}
     let renderedInstances = [] // [{ clue, idx, x, y, isRef, refKey }]
     let currentZones = []
+    let timelineLayout = null
     let modeOffsets = { time: {}, place: {}, person: {} } // 按模式记住卡片微调偏移
     let zoneOffsets = { time: {}, place: {}, person: {} } // 按模式记住分区框整体偏移
     let subOffsets = {} // 记住地点模式里子框（如 旧灯塔 / 码头便利店）的偏移
@@ -3117,15 +3475,98 @@
       if (clue.kind === 'person') return '涉案人物档案'
       if (clue.kind === 'place') return '涉案地点档案'
       if (clue.kind === 'item') return '关键证物档案'
-      const t = (clue.timeText || '').trim()
-      if (!t) return '未标注时间'
-      let m = t.match(/(\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*[日号])/)
+      const raw = (clue.timeText || '').trim()
+      if (!raw) return '未标注时间'
+      const t = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/：/g, ':').replace(/／/g, '/').replace(/－/g, '-')
+      let m = t.match(/((?:民国|光绪|宣统|道光|乾隆|康熙|嘉庆|同治|咸丰|崇祯|万历|永乐|贞观|开元|天宝|大正|昭和|平成|令和)[元一二三四五六七八九十百\d]{1,5}年)/)
       if (m) return m[1]
+      m = t.match(/([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]年)/)
+      if (m) return m[1]
+      m = t.match(/(\d{4})\s*[年\-\/.]\s*(\d{1,2})\s*[月\-\/.]\s*(\d{1,2})\s*[日号]?/)
+      if (m) return `${m[1]}年${parseInt(m[2], 10)}月${parseInt(m[3], 10)}日`
+      m = t.match(/(\d{4})\s*年\s*(\d{1,2})\s*月/)
+      if (m) return `${m[1]}年${parseInt(m[2], 10)}月`
       m = t.match(/(\d{4}\s*年)/)
+      if (m) return m[1].replace(/\s+/g, '')
+      m = t.match(/(\d{1,2}|[一二三四五六七八九十]{1,2})\s*月\s*(\d{1,2}|[一二三四五六七八九十]{1,3})\s*[日号]/)
+      if (m) return clue.timeMissingYear ? `${m[1]}月${m[2]}日` : `${m[1]}月${m[2]}日`
+      return raw.slice(0, 12)
+    }
+
+    function getTimePrecisionLabel(prec) {
+      if (prec === 'exact') return '精确'
+      if (prec === 'era') return '历史纪年'
+      if (prec === 'missingYear') return '缺年份'
+      if (prec === 'fuzzy') return '相对/模糊'
+      if (prec === 'undated') return '未标注'
+      return '档案'
+    }
+
+    function formatClockBadge(timeStr) {
+      const raw = String(timeStr || '').trim()
+      if (!raw) return ''
+      const t = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/：/g, ':').replace(/／/g, '/').replace(/－/g, '-')
+      let m = t.match(/(\d{1,2}:\d{2})\s*(?:到|至|-|~|—)\s*(\d{1,2}:\d{2})/)
+      if (m) return `${m[1]}–${m[2]}`
+      m = t.match(/(\d{1,2}:\d{2})/)
+      if (m) return `${m[1].padStart(5, '0')}`
+      m = t.match(/(凌晨|清晨|早上|上午|中午|下午|傍晚|晚上|深夜)?\s*(\d{1,2}|[一二两三四五六七八九十]{1,2})\s*[点时]\s*(半|\d{1,2}分?)?\s*(?:到|至|-|~|—)\s*(\d{1,2}|[一二两三四五六七八九十]{1,2})\s*[点时]\s*(半|\d{1,2}分?)?/)
+      if (m) {
+        let h1 = cnNumToInt(m[2]), h2 = cnNumToInt(m[4])
+        if (h1 !== null && h2 !== null) {
+          if (/(下午|傍晚|晚上)/.test(m[1] || '') && h1 < 12) h1 += 12
+          if (/(下午|傍晚|晚上)/.test(m[1] || '') && h2 < 12) h2 += 12
+          const m1 = m[3] === '半' ? '30' : String(parseInt(m[3], 10) || 0).padStart(2, '0')
+          const m2 = m[5] === '半' ? '30' : String(parseInt(m[5], 10) || 0).padStart(2, '0')
+          return `${String(h1).padStart(2, '0')}:${m1}–${String(h2).padStart(2, '0')}:${m2}`
+        }
+      }
+      m = t.match(/(凌晨|清晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜间|深夜)?\s*(\d{1,2}|[一二两三四五六七八九十]{1,2})\s*[点时]\s*(半|\d{1,2}分?)?/)
+      if (m && !/^[子丑寅卯辰巳午未申酉戌亥]时/.test(m[0])) {
+        let h = cnNumToInt(m[2])
+        if (h !== null && h <= 24) {
+          if (/(下午|傍晚|晚上|夜间)/.test(m[1] || '') && h < 12) h += 12
+          if (m[1] === '中午' && h < 11) h += 12
+          const mins = m[3] === '半' ? 30 : (parseInt(m[3], 10) || 0)
+          return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`
+        }
+      }
+      m = t.match(/([子丑寅卯辰巳午未申酉戌亥]时(?:[一二三四正初]?刻|正|半)?|[一二三四五]更(?:天|半夜)?)/)
       if (m) return m[1]
-      m = t.match(/(\d{1,2}\s*月\s*\d{1,2}\s*[日号])/)
-      if (m) return clue.timeMissingYear ? `${m[1]}（缺年份）` : m[1]
-      return t.slice(0, 12)
+      m = t.match(/(清晨|凌晨|早上|上午|中午|下午|傍晚|晚上|深夜|夜里|破晓|黄昏|正午)/)
+      if (m) return m[1]
+      return ''
+    }
+
+    function computeTimeGapInfo(prev, next) {
+      if (!prev || !next) return null
+      const pDated = prev.tier === 'dated', nDated = next.tier === 'dated'
+      if (pDated && !nDated) return { label: '以下时间待确认', kind: 'fuzzy', major: false }
+      if (!pDated || !nDated) return null
+      const pm = prev.meta, nm = next.meta
+      if (!pm || !nm) return null
+      if (pm.year && nm.year) {
+        if (pm.year !== nm.year) {
+          const dy = Math.abs(nm.year - pm.year)
+          return { label: `跨度 ${dy} 年`, kind: 'major', major: true }
+        }
+        if (pm.month && nm.month && pm.month !== nm.month) {
+          return { label: `间隔 ${Math.abs(nm.month - pm.month)} 个月`, kind: 'normal', major: false }
+        }
+        if (pm.month && nm.month && pm.day && nm.day && pm.day !== nm.day) {
+          return { label: `间隔 ${Math.abs(nm.day - pm.day)} 天`, kind: 'normal', major: false }
+        }
+        return { label: '同年后续', kind: 'normal', major: false }
+      }
+      if (pm.year && !nm.year && nm.missingYear) return { label: '年份待考', kind: 'fuzzy', major: false }
+      if (pm.missingYear && nm.missingYear && pm.month && nm.month) {
+        if (pm.month !== nm.month) return { label: `间隔约 ${Math.abs(nm.month - pm.month)} 个月`, kind: 'normal', major: false }
+        if (pm.day && nm.day && pm.day !== nm.day) return { label: `间隔 ${Math.abs(nm.day - pm.day)} 天`, kind: 'normal', major: false }
+        return { label: '同日后续', kind: 'normal', major: false }
+      }
+      return { label: '时间跨度待考', kind: 'fuzzy', major: false }
     }
 
     function buildCanonicalPlaceMap(allClues) {
@@ -3332,6 +3773,7 @@
     function computeClusterLayout() {
       const sorted = getSortedClues()
       currentZones = []
+      timelineLayout = null
       displayPositions = {}
       renderedInstances = []
       if (!sorted.length) return
@@ -3503,7 +3945,192 @@
         return
       }
 
-      // 时间 / 人物模式（人物模式下，涉及多人的一条线索会在每位相关人物区都出现，避免漏掉人物如「周记者」）
+      // ============ 时间模式：垂直时间主轴 + 跨度标记 + 精度分层 + 档案附录分离 ============
+      if (clusterMode === 'time') {
+        const datedMap = new Map()
+        const fuzzyMap = new Map()
+        const archiveMap = new Map()
+        sorted.forEach(c => {
+          if (c.kind === 'person' || c.kind === 'place' || c.kind === 'item') {
+            const lbl = c.kind === 'person' ? '涉案人物档案' : (c.kind === 'place' ? '涉案地点档案' : '关键证物档案')
+            if (!archiveMap.has(lbl)) archiveMap.set(lbl, [])
+            archiveMap.get(lbl).push({ clue: c, isRef: false, refKey: c.id })
+            return
+          }
+          const info = parseTimeInfo(c.timeText)
+          const lbl = getTimeBucketLabel(c)
+          const isDated = info.precision === 'exact' || info.precision === 'era' || info.precision === 'missingYear'
+          const bucket = isDated ? datedMap : fuzzyMap
+          if (!bucket.has(lbl)) bucket.set(lbl, { label: lbl, entries: [], info, tier: isDated ? 'dated' : 'fuzzy' })
+          const grp = bucket.get(lbl)
+          grp.entries.push({ clue: c, isRef: false, refKey: c.id, clock: formatClockBadge(c.timeText), info })
+          if (info.precision === 'exact') grp.info = info
+        })
+
+        const datedGroups = Array.from(datedMap.values()).map(g => {
+          g.entries.sort((a, b) => {
+            const ah = typeof a.info.timeSort === 'number', bh = typeof b.info.timeSort === 'number'
+            if (ah && bh && a.info.timeSort !== b.info.timeSort) return a.info.timeSort - b.info.timeSort
+            return (a.clue.createdAt || 0) - (b.clue.createdAt || 0)
+          })
+          g.sortKey = typeof g.entries[0].info.timeSort === 'number' ? g.entries[0].info.timeSort : 999999999999
+          g.precision = g.entries[0].info.precision || 'exact'
+          const clocks = g.entries.map(e => e.clock).filter(Boolean)
+          g.rangeText = clocks.length >= 2 && clocks[0] !== clocks[clocks.length - 1]
+            ? `${clocks[0]} — ${clocks[clocks.length - 1]}`
+            : (clocks[0] || '')
+          g.meta = g.entries[0].info
+          return g
+        }).sort((a, b) => a.sortKey - b.sortKey)
+
+        const fuzzyGroups = Array.from(fuzzyMap.values()).map(g => {
+          g.precision = g.entries[0].clue.timeText ? 'fuzzy' : 'undated'
+          g.rangeText = g.precision === 'undated' ? '无时间信息' : '需核实先后'
+          g.meta = g.entries[0].info
+          return g
+        }).sort((a, b) => (a.precision === 'undated' ? 1 : 0) - (b.precision === 'undated' ? 1 : 0))
+
+        const archiveGroups = Array.from(archiveMap.entries()).map(([label, entries]) => ({
+          label, entries, tier: 'archive', precision: 'archive', rangeText: '档案附录', meta: null
+        }))
+
+        const timelineRows = [...datedGroups, ...fuzzyGroups]
+        const spineX = 256, laneX = 304, rowGap = 62, archiveGap = 68
+        const anchors = [], gaps = [], segments = [], seqArrows = []
+        let curY = 128, maxRowRight = laneX + cardW + padX * 2 + 120
+        let prevRow = null
+
+        timelineRows.forEach(g => {
+          const entries = g.entries
+          const perRow = entries.length === 1 ? 1 : (entries.length === 2 ? 2 : 3)
+          const rows = Math.ceil(entries.length / perRow)
+          const rowHeights = []
+          for (let r = 0; r < rows; r++) rowHeights.push(Math.max(...entries.slice(r * perRow, r * perRow + perRow).map(e => estCardHeight(e.clue))))
+          const zW = perRow * cardW + (perRow - 1) * gapX + padX * 2
+          const zH = headH + padTop + rowHeights.reduce((a, b) => a + b, 0) + (rows - 1) * gapY + padBot
+          const zi = currentZones.length
+          const isFuzzyTier = g.tier === 'fuzzy'
+          const countLabel = g.rangeText && g.tier === 'dated'
+            ? `${g.rangeText} · ${entries.length} 条`
+            : `${entries.length} 条`
+
+          if (prevRow) {
+            const gapInfo = computeTimeGapInfo(prevRow, g)
+            const segTop = prevRow.cy, segBot = curY + Math.round(Math.min(zH, 180) / 2)
+            segments.push({
+              x: spineX, y1: segTop, y2: segBot,
+              dashed: isFuzzyTier || prevRow.tier === 'fuzzy'
+            })
+            if (gapInfo) {
+              gaps.push({
+                x: spineX,
+                y: Math.round((prevRow.bottom + curY) / 2),
+                label: gapInfo.label,
+                kind: gapInfo.kind,
+                major: gapInfo.major
+              })
+            }
+          }
+
+          const cy = curY + Math.round(Math.min(zH, 180) / 2)
+          currentZones.push({
+            label: g.label, kind: 'time', count: entries.length, countLabel,
+            x: laneX, y: curY, w: zW, h: zH,
+            baseX: laneX, baseY: curY, baseW: zW, baseH: zH,
+            avatarSrc: null, subzones: [],
+            timelineRow: true, precision: g.precision, tier: g.tier,
+            rangeText: g.rangeText, anchorY: cy
+          })
+
+          anchors.push({
+            zoneIdx: zi, spineX, laneX, y: cy,
+            label: g.label, precision: g.precision,
+            rangeText: g.rangeText, count: entries.length
+          })
+
+          let accY = curY + headH + padTop
+          for (let r = 0; r < rows; r++) {
+            const slice = entries.slice(r * perRow, r * perRow + perRow)
+            slice.forEach((entry, col) => {
+              const basePos = { x: Math.round(laneX + padX + col * (cardW + gapX)), y: Math.round(accY) }
+              const pos = applyModeOffset('time', entry.refKey, basePos)
+              displayPositions[entry.clue.id] = pos
+              renderedInstances.push({
+                clue: entry.clue, idx: indexById.get(entry.clue.id),
+                x: pos.x, y: pos.y, baseX: basePos.x, baseY: basePos.y,
+                isRef: false, refKey: entry.refKey, zoneIdx: zi, subIdx: -1,
+                timeClock: entry.clock || '', timePrec: entry.info ? entry.info.precision : '',
+                timeSeq: entries.length >= 2 ? (r * perRow + col + 1) : 0
+              })
+              if (col > 0 && g.tier === 'dated') {
+                seqArrows.push({
+                  zoneIdx: zi,
+                  x: Math.round(basePos.x - gapX / 2),
+                  y: Math.round(accY + Math.min(rowHeights[r], 210) / 2)
+                })
+              }
+            })
+            accY += rowHeights[r] + gapY
+          }
+          maxRowRight = Math.max(maxRowRight, laneX + zW)
+          prevRow = { tier: g.tier, meta: g.meta, cy, bottom: curY + zH }
+          curY += zH + rowGap
+        })
+
+        // 档案附录：独立放在时间轴下方，不打断故事先后顺序
+        let dividerY = null
+        if (archiveGroups.length) {
+          dividerY = timelineRows.length ? curY - Math.round(rowGap / 2) + 8 : 96
+          let ax = laneX, ay = dividerY + (timelineRows.length ? archiveGap : 28), aRowH = 0
+          const aMaxW = Math.max(maxRowRight, laneX + 1080)
+          archiveGroups.forEach(g => {
+            const entries = g.entries
+            const perRow = entries.length === 1 ? 1 : (entries.length <= 4 ? 2 : 3)
+            const rows = Math.ceil(entries.length / perRow)
+            const rowHeights = []
+            for (let r = 0; r < rows; r++) rowHeights.push(Math.max(...entries.slice(r * perRow, r * perRow + perRow).map(e => estCardHeight(e.clue))))
+            const zW = perRow * cardW + (perRow - 1) * gapX + padX * 2
+            const zH = headH + padTop + rowHeights.reduce((a, b) => a + b, 0) + (rows - 1) * gapY + padBot
+            if (ax > laneX && ax + zW > aMaxW) { ax = laneX; ay += aRowH + zGapY; aRowH = 0 }
+            const zi = currentZones.length
+            const zKind = entries[0].clue.kind === 'person' ? 'person' : (entries[0].clue.kind === 'place' ? 'place' : 'item')
+            currentZones.push({
+              label: g.label, kind: zKind, count: entries.length, countLabel: `${entries.length} 份`,
+              x: ax, y: ay, w: zW, h: zH,
+              baseX: ax, baseY: ay, baseW: zW, baseH: zH,
+              avatarSrc: null, subzones: [],
+              timelineRow: true, precision: 'archive', tier: 'archive'
+            })
+            let accY = ay + headH + padTop
+            for (let r = 0; r < rows; r++) {
+              entries.slice(r * perRow, r * perRow + perRow).forEach((entry, col) => {
+                const basePos = { x: Math.round(ax + padX + col * (cardW + gapX)), y: Math.round(accY) }
+                const pos = applyModeOffset('time', entry.refKey, basePos)
+                displayPositions[entry.clue.id] = pos
+                renderedInstances.push({
+                  clue: entry.clue, idx: indexById.get(entry.clue.id),
+                  x: pos.x, y: pos.y, baseX: basePos.x, baseY: basePos.y,
+                  isRef: false, refKey: entry.refKey, zoneIdx: zi, subIdx: -1
+                })
+              })
+              accY += rowHeights[r] + gapY
+            }
+            ax += zW + zGapX; aRowH = Math.max(aRowH, zH)
+            maxRowRight = Math.max(maxRowRight, ax)
+          })
+        }
+
+        timelineLayout = {
+          spineX, laneX, rightEdge: maxRowRight,
+          anchors, gaps, segments, seqArrows,
+          dividerY, hasArchive: archiveGroups.length > 0
+        }
+        expandAllZonesToFit()
+        applyZoneOffsetsToLayout()
+        return
+      }
+
+      // 人物模式（涉及多人的一条线索会在每位相关人物区都出现，避免漏掉人物如「周记者」）
       const groupMap = new Map()
       const placedPrimaryIds = new Set()
       sorted.forEach(c => {
@@ -3586,7 +4213,7 @@
       const vp = el('boardViewport').getBoundingClientRect()
       if (!vp.width || !vp.height) { view = { x: 0, y: 0, scale: 1 }; applyView(); return }
       const safeTopRaw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ei-safe-top')) || 0
-      const topSafe = Math.max(78, Math.round(safeTopRaw + 68)), botSafe = clusterMode === 'map' ? 84 : 60
+      let topSafe = Math.max(78, Math.round(safeTopRaw + 68)), botSafe = clusterMode === 'map' ? 84 : 60
       if (clusterMode === 'map') {
         const minX = 40, minY = 70, bw = 1640, bh = 1040
         const s = Math.min(1.1, Math.max(0.38, Math.min((vp.width - 40) / bw, (vp.height - topSafe - botSafe) / bh)))
@@ -3608,6 +4235,10 @@
         minX = Math.min(minX, z.x - 20); minY = Math.min(minY, z.y - 20)
         maxX = Math.max(maxX, z.x + z.w + 20); maxY = Math.max(maxY, z.y + z.h + 20)
       })
+      if (clusterMode === 'time' && timelineLayout && timelineLayout.anchors.length) {
+        minX = Math.min(minX, timelineLayout.spineX - 208)
+        topSafe += 44
+      }
       const bw = Math.max(540, maxX - minX), bh = Math.max(360, maxY - minY)
       const s = Math.min(1.0, Math.max(0.42, Math.min((vp.width - 48) / bw, (vp.height - topSafe - botSafe) / bh)))
       view.scale = Number(s.toFixed(2))
@@ -4062,90 +4693,305 @@
       return h * 60 + (m[3] === '半' ? 30 : (parseInt(m[3], 10) || 0))
     }
     function parseTimeInfo(timeStr) {
-      const text = (timeStr || '').trim()
-      if (!text) return { timeSort: null, missingYear: false, note: '未填时间，会归到「未标注时间」区。' }
+      const raw = (timeStr || '').trim()
+      if (!raw) return { timeSort: null, missingYear: false, precision: 'undated', year: null, month: null, day: null, minutes: null, note: '未填时间，会归到「未标注时间」区。' }
+      const text = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/：/g, ':').replace(/／/g, '/').replace(/－/g, '-')
+      // 1. 中国/日本历史纪年换算（如 民国十三年=1924、昭和五十四年=1979、万历十二年=1584）
+      const eraBase = { '民国':1911,'光绪':1874,'宣统':1908,'道光':1820,'咸丰':1850,'同治':1861,'康熙':1661,'乾隆':1735,'嘉庆':1795,'万历':1572,'崇祯':1627,'大正':1911,'昭和':1925,'平成':1988,'令和':2018 }
+      const em = text.match(/(民国|光绪|宣统|道光|乾隆|康熙|嘉庆|同治|咸丰|崇祯|万历|大正|昭和|平成|令和)(元|[一二三四五六七八九十百\d]{1,5})年/)
+      if (em) {
+        const yOff = em[2] === '元' ? 1 : cnNumToInt(em[2])
+        if (yOff && eraBase[em[1]]) {
+          const yr = eraBase[em[1]] + yOff
+          const mins = extractClockMinutes(text) ?? 0
+          return { timeSort: yr * 100000000 + mins, missingYear: false, precision: 'era', year: yr, month: null, day: null, minutes: mins, note: `按历史纪年 ${em[1]}${em[2]}年（约${yr}年）排列` }
+        }
+      }
+      // 2. 公历完整年月日
       let m = text.match(/(\d{4})\s*[年\-\/.]\s*(\d{1,2})\s*[月\-\/.]\s*(\d{1,2})\s*[日号]?/)
-      if (m) return { timeSort: (+m[1])*100000000+(+m[2])*1000000+(+m[3])*10000+(extractClockMinutes(text)??0), missingYear: false, note: `按 ${m[1]}年${m[2]}月${m[3]}日 聚集` }
+      if (m) {
+        const yr = +m[1], mo = +m[2], dy = +m[3], mins = extractClockMinutes(text)
+        return { timeSort: yr * 100000000 + mo * 1000000 + dy * 10000 + (mins ?? 0), missingYear: false, precision: 'exact', year: yr, month: mo, day: dy, minutes: mins, note: `按 ${yr}年${mo}月${dy}日 聚集` }
+      }
+      // 3. 公历年月
       m = text.match(/(\d{4})\s*[年\-\/.]\s*(\d{1,2})\s*月?/)
-      if (m) return { timeSort: (+m[1])*100000000+(+m[2])*1000000, missingYear: false, note: `按 ${m[1]}年${m[2]}月 聚集` }
+      if (m) {
+        const yr = +m[1], mo = +m[2]
+        return { timeSort: yr * 100000000 + mo * 1000000, missingYear: false, precision: 'exact', year: yr, month: mo, day: null, minutes: null, note: `按 ${yr}年${mo}月 聚集` }
+      }
+      // 4. 公历年份
       m = text.match(/(\d{4})\s*年/)
-      if (m) return { timeSort: (+m[1])*100000000, missingYear: false, note: `按 ${m[1]}年 聚集` }
+      if (m) {
+        const yr = +m[1]
+        return { timeSort: yr * 100000000, missingYear: false, precision: 'exact', year: yr, month: null, day: null, minutes: null, note: `按 ${yr}年 聚集` }
+      }
+      // 5. 月日（缺年份）
       m = text.match(/(\d{1,2}|[一二三四五六七八九十]{1,2})\s*月\s*(\d{1,2}|[一二三四五六七八九十]{1,3})\s*[日号]/)
-      if (m) { const mo = cnNumToInt(m[1]), d = cnNumToInt(m[2]); if (mo && d) return { timeSort: 900000000000+mo*1000000+d*10000+(extractClockMinutes(text)??0), missingYear: true, note: '缺年份，卡片将标出提醒。' } }
+      if (m) {
+        const mo = cnNumToInt(m[1]), d = cnNumToInt(m[2]), mins = extractClockMinutes(text)
+        if (mo && d) return { timeSort: 900000000000 + mo * 1000000 + d * 10000 + (mins ?? 0), missingYear: true, precision: 'missingYear', year: null, month: mo, day: d, minutes: mins, note: '缺年份，卡片将标出提醒。' }
+      }
+      // 6. 仅钟点
       const hm = extractClockMinutes(text)
-      if (hm !== null) return { timeSort: 950000000000+hm, missingYear: true, note: '仅含钟点，建议补上日期。' }
-      return { timeSort: null, missingYear: false, note: '模糊时间，保留原文字。' }
+      if (hm !== null) return { timeSort: 950000000000 + hm, missingYear: true, precision: 'missingYear', year: null, month: null, day: null, minutes: hm, note: '仅含钟点，建议补上日期。' }
+      return { timeSort: null, missingYear: false, precision: 'fuzzy', year: null, month: null, day: null, minutes: null, note: '模糊/相对时间，将放在时间轴底部「待确认区」。' }
     }
     function uniq(arr) { const s = new Set(), o = []; for (const r of arr) { const x = String(r||'').trim(); if (x && !s.has(x)) { s.add(x); o.push(x) } } return o }
     function splitListValue(v) { return uniq(String(v||'').split(/[、，,;；\/|]+/).map(s=>s.trim()).filter(Boolean)) }
     function cleanPlaceCandidate(raw) {
       let s = String(raw||'').trim().replace(/^[，,。.！!？?；;：:\s]+/, '')
-      // 截掉内部混入的叙事动词/代词/介词前缀（如“说自己要去旧灯塔”→“旧灯塔”、“周记者返回码头便利店”→“码头便利店”）
-      const innerCutRe = /^.*(?:说自己|自己|打算|准备|决定|想要|要去|想去|赶去|赶往|跑去|走进|走出|回到|返回|来到|前往|路过|经过|离开|进入|住在|死在|躲在|藏在|就在|看见|看到|发现|听说|表示|告诉|最近|当时|此前|后来|随后|然后|其实|但是|不过|因为|由于|据说|位于|从|自|于|去|往|到|在)(?=.{2,})/
+      // 截掉内部混入的叙事动词/代词/介词/量词前缀（如“说自己要去旧灯塔”→“旧灯塔”、“躲进一间密室”→“密室”）
+      const innerCutRe = /^.*(?:说自己|自己|打算|准备|决定|想要|要去|想去|改去|赶去|赶往|跑去|潜入|闯入|冲进|冲出|冲往|跑向|跑进|跑出|奔向|封锁了?|包围了?|躲在|躲进|藏在|藏进|逃往|逃到|逃进|逃出|走进|走出|进过|去过|来过|到过|回到|返回|来到|抵达|赶到|前往|路过|经过|离开|进入|穿过|住在|死在|遇害于|抛尸于|埋在|挂在|停在|锁在|关在|困在|摔倒在|倒在|躺在|坐在|站在|昏迷在|就在|看见|看到|听见|听到|发现|听说|表示|告诉|最近|当时|当晚|昨晚|今晚|次日|第二天|昨天|今天|前天|此前|后来|随后|然后|其实|但是|不过|因为|由于|据说|位于|传来|寻找|遇见|碰到|盯着|看着|来自|自从|独自|这间|那间|一座|一处|某个|某处|该处|这处|那处|从|于|去|往|到|在)(?=.{2,})/
       if (innerCutRe.test(s)) {
         const candidate = s.replace(innerCutRe, '')
         if (candidate.length >= 2) s = candidate
       }
-      s = s.replace(/(?:以内|之内|里面|当中|之中|内|里|中|上|外|旁|附近|门口|前门|后门)$/, '')
+      s = s.replace(/^[了过着把被向给跟和与及]+/, '')
+      s = s.replace(/(?:以内|之内|里面|当中|之中|内|里|中|上|外|旁|边|口|附近|门口|前门|后门)$/, '')
       const cut = s.split(/[，,。.！!？?；;：:\s]+/)
       return (cut[cut.length-1]||s).trim()
     }
-    function extractAllTimes(text) {
+    function extractAllTimes(text, returnSpans = false) {
+      const raw = String(text || '')
+      // 1:1 全角转半角（保持字符下标一致，便于跨实体边界冲突消解）
+      const norm = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/：/g, ':').replace(/／/g, '/').replace(/－/g, '-').replace(/～/g, '~')
+      const periodRe = '(?:清晨|凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜间|深夜|破晓|黄昏|正午|半夜|夜里)'
+      const clkRe = '(?:\\d{1,2}:\\d{2}|(?:\\d{1,2}|[一二两三四五六七八九十]{1,2})\\s*[点时](?:半|\\d{1,2}分?|一刻|三刻)?)'
+      const shichenRe = '(?:[子丑寅卯辰巳午未申酉戌亥]时(?:[一二三四正初]?刻|正|半)?|[一二三四五]更(?:天|半夜)?)'
+      const spanRe = `(?:${clkRe}\\s*(?:到|至|-|~|—)\\s*(?:${periodRe}\\s*)?${clkRe})`
+      const relDayRe = '(?:大前天|前天|昨天|昨晚|当晚|今天|今晨|今晚|明天|明早|后天|大后天|次日|第二天|第三天|昨日|今日|当日)'
       const patterns = [
-        /\d{4}\s*[年\-\/.]\s*\d{1,2}\s*[月\-\/.]\s*\d{1,2}\s*[日号]?(?:\s*(?:凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜间|深夜)?\s*(?:\d{1,2}:\d{2}|(?:\d{1,2}|[一二两三四五六七八九十]{1,2})\s*[点时](?:半|\d{1,2}分?)?))?\s*(?:左右|前后|大约)?/g,
-        /\d{4}\s*年\s*\d{1,2}\s*月(?:\s*(?:左右|前后|初|中旬|下旬))?/g,
-        /\d{4}\s*年(?:\s*(?:初|中|末|左右|前后))?/g,
-        /(?:\d{1,2}|[一二三四五六七八九十]{1,2})\s*月\s*(?:\d{1,2}|[一二三四五六七八九十]{1,3})\s*[日号](?:\s*(?:凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜间|深夜)?\s*(?:\d{1,2}:\d{2}|(?:\d{1,2}|[一二两三四五六七八九十]{1,2})\s*[点时](?:半|\d{1,2}分?)?))?\s*(?:左右|前后)?/g,
-        /(?:昨天|前天|昨晚|当晚|次日|第二天|今天|今晚)?\s*(?:凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜间|深夜)?\s*(?:\d{1,2}:\d{2}|(?:\d{1,2}|[一二两三四五六七八九十]{1,2})\s*[点时](?:半|\d{1,2}分?)?)(?:\s*(?:左右|前后))?/g,
-        /(?:三天前|两天前|一天前|半小时前|一小时前|不久前|不久后|昨天|前天|昨晚|当晚|次日|第二天|第三天|当年|那时|刚才)/g
+        // 1. 纪年（中国年号 / 日本年号）+ 季节 / 农历 / 时段 / 钟点 / 时辰
+        new RegExp(`(?:民国|光绪|宣统|道光|乾隆|康熙|嘉庆|同治|咸丰|崇祯|万历|永乐|贞观|开元|天宝|大正|昭和|平成|令和)[元一二三四五六七八九十百\\d]{1,5}年(?:\\s*(?:闰?(?:正|腊|冬|[一二三四五六七八九十]{1,2})月(?:初[一二三四五六七八九十]|十[一二三四五六七八九]|廿[一二三四五六七八九]?|三十)?|春|夏|秋|冬|初春|深秋|盛夏|寒冬|早春|仲夏|初冬))?(?:\\s*${periodRe})?(?:\\s*(?:${shichenRe}|${spanRe}|${clkRe}))?`, 'g'),
+        // 2. 干支纪年（丙申年、壬寅年正月初三、甲子年子时三刻）
+        new RegExp(`(?:[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])年(?:\\s*(?:闰?(?:正|腊|冬|[一二三四五六七八九十]{1,2})月(?:初[一二三四五六七八九十]|十[一二三四五六七八九]|廿[一二三四五六七八九]?|三十)?|春|夏|秋|冬))?(?:\\s*${periodRe})?(?:\\s*(?:${shichenRe}|${clkRe}))?`, 'g'),
+        // 3. 公历完整日期（含时间区间继承，如 2026年3月14日下午3点至5点）
+        new RegExp(`\\d{4}\\s*[年\\-\\/.]\\s*\\d{1,2}\\s*[月\\-\\/.]\\s*\\d{1,2}\\s*[日号]?(?:\\s*${periodRe}?\\s*(?:${spanRe}|${clkRe}))?\\s*(?:左右|前后|大约)?`, 'g'),
+        // 4. 年月（含初/中旬/下旬/底）
+        /\d{4}\s*年\s*\d{1,2}\s*月(?:\s*(?:左右|前后|初|中旬|下旬|底|末))?/g,
+        // 5. 年份
+        /\d{4}\s*年(?:\s*(?:初|中|末|底|左右|前后))?/g,
+        // 6. 月日（含时间区间继承，如 3月14日下午3点至5点）
+        new RegExp(`(?:\\d{1,2}|[一二三四五六七八九十]{1,2})\\s*月\\s*(?:\\d{1,2}|[一二三四五六七八九十]{1,3})\\s*[日号](?:\\s*${periodRe}?\\s*(?:${spanRe}|${clkRe}))?\\s*(?:左右|前后)?`, 'g'),
+        // 7. 农历月日（正月初五、腊月廿八、闰四月初二、大年三十、八月十五）
+        new RegExp(`(?:大年(?:初[一二三四五六七八九十]|三十)|闰?(?:正|腊|冬|[一二三四五六七八九十]{1,2})月(?:初[一二三四五六七八九十]|十[一二三四五六七八九]|廿[一二三四五六七八九]?|三十|十五))(?:\\s*${periodRe})?(?:\\s*(?:${shichenRe}|${clkRe}))?`, 'g'),
+        // 8. 星期/礼拜（上周三下午3点、本周五晚、下礼拜天、星期一早上9点）
+        new RegExp(`(?:上上|下下|上|下|本|这|每)?(?:星期|礼拜)[一二三四五六日天](?:\\s*${periodRe}?\\s*(?:${spanRe}|${clkRe}))?`, 'g'),
+        new RegExp(`(?:上上|下下|上|下|本|这|每)周[一二三四五六日天](?:\\s*${periodRe}?\\s*(?:${spanRe}|${clkRe}))?`, 'g'),
+        // 9. 传统/现代节日（避免误吞人名如“王国庆”，要求带节/夜/前夕等后缀或常见专用节日名）
+        new RegExp(`(?:除夕夜?|元宵节|清明节|端午节|中秋节|重阳节|中元节|腊八节|国庆节|圣诞节?|平安夜|万圣节|元旦|情人节|小年(?!轻))(?:当晚|前夜|前夕)?(?:\\s*${periodRe}?\\s*(?:${shichenRe}|${spanRe}|${clkRe}))?`, 'g'),
+        // 10. 时间区间（TimeSpan，如 上午9点至11点半、19:00到21:15）
+        new RegExp(`${relDayRe}?\\s*${periodRe}?\\s*${spanRe}`, 'g'),
+        // 11. 相对日 + 时段 + 钟点/时辰
+        new RegExp(`${relDayRe}?\\s*${periodRe}?\\s*(?:${clkRe})(?:\\s*(?:左右|前后))?`, 'g'),
+        new RegExp(`${relDayRe}?\\s*${periodRe}?\\s*${shichenRe}`, 'g'),
+        // 12. 时间差/相对偏移（TimeDelta，如 三天前、半小时后、两小时前、15分钟后、一个月前）
+        /(?:半|[一二两三四五六七八九十百\d]+)\s*(?:分钟|小时|天|日|周|星期|个月|月|年)[前后]|(?:数日|数月|数年|不久)[前后]/g,
+        // 13. 相对时间词 + 可选时段
+        new RegExp(`(?:上个月|下个月|这个月|本月|去年|今年|明年)(?:初|中旬|下旬|中|底|末)|(?:${relDayRe})(?:\\s*${periodRe})?|当年|那时|刚才`, 'g')
       ]
       const matches = [], occ = [], ov = (a,b) => occ.some(([x,y]) => a<y && b>x)
-      for (const re of patterns) { let m; while ((m = re.exec(text)) !== null) { const val=m[0].trim(), st=m.index, en=st+m[0].length; if(!val||ov(st,en))continue; if(/时$/.test(val)&&/小时/.test(text.slice(Math.max(0,st-1),en+1)))continue; if(/^\d{1,2}时$/.test(val)&&text.slice(en,en+1)==='间')continue; occ.push([st,en]); matches.push({start:st,val}) } }
-      return uniq(matches.sort((a,b)=>a.start-b.start).map(x=>x.val))
+      for (const re of patterns) {
+        let m
+        while ((m = re.exec(norm)) !== null) {
+          const st = m.index, en = st + m[0].length
+          const val = raw.slice(st, en).trim()
+          if (!val || ov(st, en)) continue
+          // 防误报：排除“小时”的“时”、“时间”的“时”、“中午时/当时/电子时”的“午时/子时”
+          if (/时$/.test(val) && /小时/.test(norm.slice(Math.max(0, st - 1), en + 1))) continue
+          if (/^\d{1,2}时$/.test(val) && norm.slice(en, en + 1) === '间') continue
+          if (/^[子丑寅卯辰巳午未申酉戌亥]时/.test(val) && /[中电原当平临届此那]/.test(norm[st - 1] || '')) continue
+          if (/^(?:半|一|两|二|三)个月/.test(val) && norm.slice(en, en + 1) === '亮') continue
+          occ.push([st, en])
+          matches.push({ start: st, end: en, val })
+        }
+      }
+      matches.sort((a, b) => a.start - b.start)
+      const values = uniq(matches.map(x => x.val))
+      return returnSpans ? { values, spans: matches.map(x => [x.start, x.end]) } : values
     }
     function extractPlaces(text, knownPlaces) {
-      const found=[], bad=new Set(['道路','走路','电路','线路','思路','退路','出路','门路','套路','店铺','店员','店外','店里','店内','门店','小店','开店','修店','街上','路上','市场','市区','城区','地区','山区','郊区','误区','禁区','盲区','战区','疫区','园区','超市','集市','黑市','闹市','城市','本市','该市','某市','社区','小区'])
+      const found=[], bad=new Set(['道路','走路','走错路','错路','死路','弯路','回头路','原路','一路','半路','同路','顺路','赶路','迷路','引路','带路','上路','下路','电路','线路','思路','退路','出路','门路','套路','店铺','店员','店外','店里','店内','门店','小店','开店','修店','街上','路上','市场','市区','城区','地区','山区','郊区','误区','禁区','盲区','战区','疫区','园区','超市','集市','黑市','闹市','城市','本市','该市','某市','社区','小区','方向','方位','方式','地方','房间','角落','未知','待查','不详','暂无','未明','不明','待定','无'])
       for (const kp of knownPlaces) if (kp && text.includes(kp)) found.push(kp)
-      const vs='(?:幼儿园|小学|中学|高中|初中|大学|学校|学院|医院|诊所|卫生院|警局|派出所|公安局|法院|检察院|教堂|寺庙|道观|酒馆|酒吧|茶馆|咖啡馆|咖啡店|奶茶店|便利店|超市|小卖部|药店|网吧|旅店|旅馆|宾馆|酒店|民宿|饭店|饭馆|餐厅|餐馆|酒楼|古董店|书店|商店|花店|理发店|洗衣店|五金店|修理铺|维修店|当铺|商场|百货|旧货市场|菜市场|夜市|市场|仓库|库房|厂房|工厂|车间|码头|港口|灯塔|钟楼|地铁站|火车站|汽车站|车站|机场|公园|广场|花园|墓园|陵园|坟场|图书馆|博物馆|美术馆|剧院|电影院|礼堂|体育馆|写字楼|公寓|大厦|大楼|别墅|庄园|大宅|老宅|府邸|大厅|书房|卧室|厨房|地下室|阁楼|走廊|楼道|楼梯间|客厅|浴室|卫生间|厕所|阳台|天台|办公室|教室|病房|太平间|解剖室|审讯室|房间|宿舍|胡同|小巷|路口|十字路口|大桥)'
+      const vs='(?:自习室|阅览室|实验室|教研室|医务室|会议室|档案室|地下档案室|档案库|监控室|值班室|储藏室|审讯室|解剖室|主控室|控制室|配电室|气闸室|气闸|锅炉房|冷库|冰库|停尸房|太平间|手术室|急诊室|重症监护室|诊室|化验室|检验科|药房|收发室|保卫科|保安室|器材室|音乐室|美术室|更衣室|休息室|茶水间|洗手间|地下机房|服务器机房|机房|物资库|办公室|幼儿园|小学|中学|高中|初中|大学|学校|学院|医院|诊所|卫生院|疗养院|疯人院|精神病院|警局|派出所|公安局|法院|检察院|大教堂|修道院|礼拜堂|教堂|寺庙|破庙|荒庙|城隍庙|土地庙|道观|祠堂|祖堂|灵堂|宗祠|藏经阁|正殿|后殿|偏殿|禅房|酒馆|酒吧|茶馆|茶楼|戏园|戏台|咖啡馆|咖啡店|奶茶店|便利店|超市|小卖部|药店|药铺|医馆|布庄|铁匠铺|网吧|旅店|旅馆|宾馆|酒店|民宿|客栈|驿站|驿馆|饭店|饭馆|餐厅|餐馆|酒楼|古董店|书店|商店|花店|理发店|洗衣店|五金店|修理铺|维修店|当铺|钱庄|镖局|宗门|山庄|商场|百货|旧货市场|菜市场|夜市|市场|银行|金库|仓库|库房|厂房|工厂|车间|船坞|船厂|码头|渡口|港口|海湾|港湾|灯塔|灯室|钟楼|钟塔|天文台|观测台|地铁站|火车站|汽车站|车站|站台|候车厅|检票口|安检口|科考站|观察站|哨所|营地|基地|停船坪|机场|公园|广场|花园|墓园|陵园|坟场|古墓|墓穴|墓室|地宫|图书馆|博物馆|美术馆|剧院|电影院|礼堂|报告厅|体育馆|游泳池|篮球场|足球场|写字楼|公寓|单元楼|大厦|大楼|教学楼|实验楼|宿舍楼|办公楼|别墅|庄园|古堡|城堡|大宅|老宅|府邸|大堂|大厅|西厢房|东厢房|厢房|正房|偏房|柴房|书房|卧室|厨房|地下室|地下车库|停车场|车库|防空洞|地下通道|地窖|酒窖|马厩|地牢|牢房|密室|衙门|阁楼|走廊|楼道|楼梯间|回廊|客厅|浴室|卫生间|厕所|阳台|露台|天台|阶梯教室|教室|病房|寝室|宿舍|食堂|操场|餐车|包厢|包间|雅间|舰桥|船舱|货舱|甲板|底舱|反应堆|电梯井|竹林|密林|山洞|洞穴|悬崖|山寨|凉亭|牌坊|禁地|祭坛|胡同|小巷|路口|十字路口|天桥|石桥|大桥|后院水井|前院|后院|庭院|水井|院子)'
+      // 先按常见叙事动词把句子切成短片段，防止把“教堂地下室听见钟楼”或“西门大街的客栈大厅”吞成一个地点
+      const segments = String(text||'').split(/(?:听见|听到|看见|看到|传来|发现|寻找|遇见|碰到|盯着|看着|潜入|闯入|冲进|冲出|冲往|跑向|跑进|跑出|奔向|封锁了?|包围了?|躲在|躲进|藏在|藏进|逃往|逃到|逃进|逃出|去往|前往|赶往|赶去|赶到|回到|返回|改去|离开|进入|走出|走进|走到|摔倒在|倒在|躺在|坐在|站在|昏迷在|死在|遇害于|抛尸于|埋在|挂在|停在|锁在|关在|困在|穿过|路过|经过|抵达|来到|并在|就在|位于|说自己要去|准备去|打算去|的|[，,。.！!？?；;：\n])+/).filter(Boolean)
+      const r1=new RegExp(`([a-zA-Z0-9\\u4e00-\\u9fa5]{0,16}${vs}(?:[大中小]班\\s*\\d+班|\\d+班|\\d+栋\\d+单元\\d+室|\\d+栋\\d+室|\\d+号楼|\\d+楼\\d+室|\\d+楼|\\d+室|B\\d+层|负[一二三]楼)?)`,'g')
+      const r1Compound=new RegExp(`([a-zA-Z0-9\\u4e00-\\u9fa5]{1,12}(?:大学图书馆|学院图书馆|图书馆自习室|教堂地下室|港口仓库|后院水井|西厢房|东厢房|大楼走廊|科考站主控室|大班\\s*\\d+班))`,'g')
       let m
-      const r1=new RegExp(`([a-zA-Z0-9\\u4e00-\\u9fa5]{1,18}${vs}(?:[大中小]班\\s*\\d+班|\\d+班|\\d+室|\\d+号楼|\\d+楼)?)`,'g')
-      while((m=r1.exec(text))!==null){const c=cleanPlaceCandidate(m[1]); if(c.length>=2&&!bad.has(c))found.push(c)}
+      for (const seg of segments) {
+        while((m=r1Compound.exec(seg))!==null){const c=cleanPlaceCandidate(m[1]); if(c.length>=2&&!bad.has(c))found.push(c)}
+        while((m=r1.exec(seg))!==null){const c=cleanPlaceCandidate(m[1]); if(c.length>=2&&!bad.has(c))found.push(c)}
+        const rDao=/([\u4e00-\u9fa5]{2,4}观)(?=正殿|后殿|偏殿|内|里|外|$)/g
+        while((m=rDao.exec(seg))!==null){const c=cleanPlaceCandidate(m[1]); if(c.length>=3&&!bad.has(c)&&!/(?:参观|观察|乐观|悲观|客观|主观|外观|围观|改观|壮观|奇观|美观|可观|景观|世界观|价值观|人生观)$/.test(c))found.push(c)}
+      }
+      // 门牌号地址（如 南京西路108号、长寿街44号、xx栋xx室）
+      const rAddr=/([a-zA-Z0-9\u4e00-\u9fa5]{2,12}(?:大道|大街|街道|马路|路|街|巷|弄)\d{1,5}号(?:院|[A-Za-z0-9\u4e00-\u9fa5]{0,6}(?:楼|室|栋))?)/g
+      while((m=rAddr.exec(text))!==null){const c=cleanPlaceCandidate(m[1]); if(c.length>=4&&!bad.has(c))found.push(c)}
       const r2=/(?:^|[，,。.！!？?；;：:\s在到从于去往回路经近最])([a-zA-Z0-9\u4e00-\u9fa5]{2,8}(?:大道|大街|街道|马路|路|街|巷|弄|桥))/g
-      while((m=r2.exec(text))!==null){const c=cleanPlaceCandidate(m[1]); if(c.length>=2&&!bad.has(c)&&!/^(?:走|道|电|线|思|退|出|门|套|过|沿|马|大|小)路$/.test(c))found.push(c)}
-      const r3=/(?:^|[，,。.！!？?；;：:\s在到从于去往回近最])([a-zA-Z\u4e00-\u9fa5]{1,4}(?:市|县|区|镇|村|省))/g
+      while((m=r2.exec(text))!==null){
+        const before=text.slice(Math.max(0,m.index-5),m.index+1)
+        const c=cleanPlaceCandidate(m[1])
+        if(/服务员|管家|医生|老师|警察|记者|老板|先生|女士|小姐|侦探|警部|督察|站长|队长|掌柜|男|女/.test(before+c))continue
+        if(c.length>=2&&!bad.has(c)&&!/(?:走|走错|错|死|弯|回头|原|一|半|同|顺|赶|迷|引|带|上|下|道|电|线|思|退|出|门|套|过|沿|马|大|小)路$/.test(c))found.push(c)
+      }
+      const r3=/(?:^|[，,。.！!？?；;：:\s在到从于去往回近最])([a-zA-Z0-9\u4e00-\u9fa5]{1,4}(?:市|县|区|镇|村|省))/g
       while((m=r3.exec(text))!==null){const c=cleanPlaceCandidate(m[1]); if(!c||c.length<2||bad.has(c)||/^(?:城|闹|黑|集|超|都|县|省|本|该|某|这|那|其|一|两|多|全|整)市$/.test(c)||/^(?:社|小|地|禁|盲|误|山|郊|战|疫|园)区$/.test(c)||/^(?:上|下|本|该|某)县$/.test(c))continue; found.push(c)}
       const list=uniq(found); return list.filter(p=>!list.some(o=>o!==p&&o.includes(p)&&o.length>p.length))
     }
-    function extractPeople(text, knownPeople) {
-      const found=[]
+    function extractPeople(text, knownPeople, extractedPlaces = [], timeSpans = []) {
+      const cands = []
       const sn='赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻柏水窦章云苏潘葛奚范彭郎鲁韦昌马苗凤花方俞任袁柳酆鲍史唐费廉岑薛雷贺倪汤滕殷罗毕郝邬安常乐于时傅皮卞齐康伍余元卜顾孟平黄和穆萧尹姚邵湛汪祁毛禹狄米贝明臧计伏成戴谈宋茅庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路娄危江童颜郭梅盛林刁钟徐邱骆高夏蔡田樊胡凌霍虞万支柯昝管卢莫经房裘缪干解应宗丁宣邓郁单杭洪包诸左石崔吉钮龚程嵇邢滑裴陆荣翁荀羊於惠甄曲家封芮羿储靳汲邴糜松井段富巫乌焦巴弓牧隗山谷车侯宓蓬全郗班仰秋仲伊宫宁仇栾暴甘钭厉戎祖武符刘景詹束龙叶幸司韶郜黎蓟薄印宿白怀蒲邰从鄂索咸籍赖卓蔺屠蒙池乔阴郁胥能苍双闻莘党翟谭贡劳逄姬申扶堵冉宰郦雍郤璩桑桂濮牛寿通边扈燕冀郏浦尚农温别庄晏柴瞿阎充慕连茹习宦艾鱼容向古易慎戈廖庾终暨居衡步都耿满弘匡国文寇广禄阙东欧殳沃利蔚越夔隆师巩厍聂晁勾敖融冷訾辛阚那简饶空曾毋沙乜养鞠须丰巢关蒯相查后荆红游竺权逯盖益桓公'
-      const sw=new Set(['虽然','但是','因为','由于','可能','根据','经过','没有','已经','发现','分析','判断','存在','排除','应该','左右','表面','温度','现象','资料','时间','地点','死亡','死因','意见','孩子','人类','对方','双方','最后','我们','你们','他们','自己','这里','那里','这个','那个','什么','怎么','后来','一直','结账','手机','小时','小巷','小心','小孩','小学','小店','小区','小姐','老人','老头','老板','老宅','老实','老远','老化','老旧','阿姨','男人','女人','男子','女子','男顾','女顾','顾客','店员','店外','店内','店里','钱包','矿泉','充电','语气','那时','当时','刚才','其实','而且','不过','还是','还有','所有','有些','一名','一位','一个','有人','左利','左手','右手','右边','左边','右侧','左侧','时期','时刻','时光','时年','段时','段路','门卫','门口','门外','门缝','门锁','白衣','白天','白纸','黑衣','黑夜','黑箱','黑影','红灯','红酒','花瓶','花园','马路','马上','河堤','江边','房东','房间','房子','黄昏','黄金','简单','简陋'])
-      const tr=/[用被向把对和与跟是在的了去来有说看听讲问打写读走跑提拿着又还也都就很却但而后再才只并已正想要买留给找到回接待迎送叫喊拉推抓抱帮带领教卖穿戴吃喝停离返望盯瞧笑哭]$/
-      const trPhrase=/(?:打听|回忆|表示|认为|发现|决定|离开|返回|回到|走进|走出|看到|看见|听说|怀疑|告诉|通知|联系|接待|买下|购买|留下|递给|拿出|掏出|结账|避雨)$/
-      const push=r=>{
+      const csn='欧阳|司马|上官|诸葛|慕容|端木|司徒|司空|闻人|东方|皇甫|尉迟|公孙|轩辕|令狐|钟离|宇文|长孙|赫连|夏侯|南宫|独孤|纳兰|完颜|百里|东郭|西门|北堂|呼延|申屠|澹台|公冶|宗政|濮阳|淳于|单于|鲜于|左丘|梁丘|太史|太叔|仲孙|司寇|微生|段干'
+      const sw=new Set(['虽然','但是','因为','由于','可能','根据','经过','没有','已经','发现','分析','判断','存在','排除','应该','左右','表面','温度','现象','资料','时间','地点','死亡','死因','意见','孩子','人类','对方','双方','最后','我们','你们','他们','自己','这里','那里','这个','那个','什么','怎么','后来','一直','结账','手机','小时','小巷','小心','小孩','小学','小店','小区','小姐','老人','老头','老板','老宅','老实','老远','老化','老旧','阿姨','男人','女人','男子','女子','男顾','女顾','顾客','店员','店外','店内','店里','钱包','矿泉','充电','语气','那时','当时','刚才','其实','而且','不过','还是','还有','所有','有些','一名','一位','一个','有人','左利','左手','右手','右边','左边','右侧','左侧','时期','时刻','时光','时年','段时','段路','门卫','门口','门外','门缝','门锁','白衣','白天','白纸','黑衣','黑夜','黑箱','黑影','红灯','红酒','花瓶','花园','马路','马上','河堤','江边','房东','房间','房子','黄昏','黄金','简单','简陋','一同','一起','随即','随后','之后','之前','今后','方改','地方','前方','后方','各方','法医意','法医','东方红','东方明','西门外','南门外','东门外','北门外','那个地','这个地','哪个地','那间房','这间房','那个房','这个房','那处','这处','那位','这位','那名','这名','某个','某人','张嘴','张望','张口','紧张','夸张','周转','周边','家侦探','私家侦','名侦探','大侦探'])
+      const placeCharRe=/[楼塔堂馆站室院店铺场井墙窗门桥路街巷村镇市区厅廊园]/
+      const tr=/[用被向把对和与跟是在的了去来有说看听讲问打写读走跑提拿着又还也都就很却但而后再才只并已正想要买留给找到回接待迎送叫喊拉推抓抱帮带领教卖穿戴吃喝停离返望盯瞧笑哭等称传派则]$/
+      const trPhrase=/(?:打听|回忆|表示|认为|发现|决定|离开|返回|回到|走进|走出|看到|看见|听说|怀疑|告诉|通知|联系|接待|买下|购买|留下|递给|拿出|掏出|结账|避雨|失联|失踪|遇见|碰到|查阅|找到|收到|随后|随即|前往|前去|连忙|急忙|转身|冷笑|皱眉|低声|大声|悄悄|偷偷|暗中|独自|一起|一同|突然|立刻|马上|刚才|已经|正在|一直|其实|竟然|居然|于是|然后|因此|所以|因为|但是|可是|不过|然而|而且|甚至|或者|还是)$/
+      const roleMStop=/[称说问道表回发看听去来在的当昨今却又也则就正和与跟及并同被把向对派往随前将便竟从转潜躲逃]/
+      const isInPlaces=s=>extractedPlaces.some(p=>p&&p.length>=2&&p.includes(s))
+      const overlapsTime=(st,en)=>st>=0 && timeSpans.some(([ts,te])=>st<te && en>ts)
+      const engStop=new Set(['NPC','HP','SAN','MP','ID','APP','DNA','USB','CEO','VIP','ICU','ATM','CCTV','PDF','GPS','FBI','CIA','KGB','UI','AI','OK','GM','KP','PL','TRPG','COC','DND','B1','B2','PC','TV','PPT','DOC','TXT','ZIP'])
+      // 基于 ICTCLAS 角色标注 + 置信度打分的候选收集
+      const addCand=(r, start=-1, score=65, opts={})=>{
         if(!r)return
-        let n=String(r).trim().replace(trPhrase,'').replace(tr,'').replace(tr,'')
-        if(n.length<2||n.length>3||sw.has(n)||/^(?:于不|于未|于无|于此|于今|于是|因为|由于)/.test(n))return
-        // 若已知或已识别出 2 字短名（如“许安”），则不再收“许安打”这类多吃一字的误匹配
-        if(n.length===3 && (knownPeople.some(k=>k.length===2&&n.startsWith(k)) || found.some(k=>k.length===2&&n.startsWith(k))))return
-        found.push(n)
+        const fromRole=!!opts.fromRole, fromCompound=!!opts.fromCompound, isEng=!!opts.isEng, isWest=!!opts.isWest
+        let n=String(r).trim()
+        if(!isEng){
+          n=n.replace(trPhrase,'').replace(tr,'').replace(tr,'')
+          if(fromCompound && n.length>=4) n=n.replace(/(?:随|前|派|则|从|转|潜|躲|逃|为|和|与|跟|及|并|同|便|竟|却|又|也|就|才|正|刚|曾|已|将|把|被|向|对|给|替|帮|往)$/,'')
+          else if(n.length>=3 && !isWest) n=n.replace(/(?:随|前|派|则|从|转|潜|躲|逃|为|和|与|跟|及|并|同|便|竟|却|又|也|就|才|正|刚|曾|已|将|把|被|向|对|给|替|帮|往)$/,'')
+        }
+        const end = start>=0 ? start + n.length : -1
+        if(overlapsTime(start, end))return
+        if(isEng){
+          const clean=n.replace(/^\s+|\s+$/g,'')
+          if(!clean||clean.length<2||engStop.has(clean.toUpperCase()))return
+          cands.push({name:clean,start,end,score,fromRole,fromCompound,isEng:true})
+          return
+        }
+        if(isWest){
+          if(n.length>=3&&!isInPlaces(n))cands.push({name:n,start,end,score,fromRole:true,isWest:true})
+          return
+        }
+        const maxLen=fromCompound?4:4
+        if(n.length<2||n.length>maxLen||sw.has(n)||/^(?:于不|于未|于无|于此|于今|于是|因为|由于|后一|方改|法医|[这那哪某]个)/.test(n))return
+        if(!fromRole && !fromCompound && placeCharRe.test(n[1] || ''))return
+        if(fromRole && !fromCompound && /[楼塔堂馆站室院店铺场墙窗门街巷村镇市区厅廊园]/.test(n[1] || ''))return
+        if(isInPlaces(n))return
+        if(start>0 && /^(?:方|边|人|位|家|个)/.test(n) && /[对各双地前后这那]/.test(text[start-1]||''))return
+        if(start>0 && /^[师长员人生家手工官]/.test(n) && /[医护老教警技律工记导厨牧法管站村班队局院校厂部主程计计美药]/.test(text[start-1]||''))return
+        if(!fromCompound && n.length===3 && /^[老小]/.test(n.slice(1)) && !/^(?:老师|老板|老爷|老伯|老太|小姐|少爷|小哥|小妹)$/.test(n.slice(1)))return
+        cands.push({name:n,start,end,score,fromRole,fromCompound})
       }
-      for(const kp of knownPeople)if(kp&&text.includes(kp))found.push(kp)
-      const rp='(?:名叫|叫做|名为|店员|男顾客|女顾客|顾客|老板娘|老板|店主|经理|主管|员工|服务员|收银员|保安|门卫|守塔人|守灯人|司机|厨师|医生|护士|法医|警察|民警|警官|刑警|侦探|律师|记者|房东|邻居|同事|同学|朋友|师父|师傅|修手机的|修车的|孩子|男孩|女孩|男人|女人|男子|女子|老人|青年|少年|少女|死者|被害人|受害者|嫌疑人|目击者|证人|管家|女仆|仆人|神父|修女|教授|老师|校长|院长|先生|女士|小姐|夫人|少爷)'
+      for(const kp of knownPeople) if(kp&&text.includes(kp)) cands.push({name:kp,start:text.indexOf(kp),end:text.indexOf(kp)+kp.length,score:100,fromRole:true})
+      // 1. 西式/译名（含间隔号 · ：支持 2-3 段如 夏洛克·福尔摩斯、埃文·肖）
+      const rWest=/([\u4e00-\u9fa5]{1,10}[·•‧・][\u4e00-\u9fa5]{1,6}(?:[·•‧・][\u4e00-\u9fa5]{1,6})?)/g
       let m
-      const r1=new RegExp(`${rp}\\s*((?:阿[\\u4e00-\\u9fa5]{1,2}|[老小][${sn}])|[${sn}][\\u4e00-\\u9fa5]{1,2})`,'g')
-      while((m=r1.exec(text))!==null)push(m[1])
+      while((m=rWest.exec(text))!==null){
+        let rawW=m[1].trim(), st=m.index
+        const verbCut=rawW.match(/^.*(?:遇见了?|碰到了?|看到了?|看见了?|找到了?|联系了?|通知了?|询问了?|接待了?|听说了?|是|叫|由|被|向|对|跟|和|与|给|了)/)
+        if(verbCut){rawW=rawW.slice(verbCut[0].length); st+=verbCut[0].length}
+        const leadStrip=rawW.match(/^(?:私家侦探|摄影记者|摄影师|法医|记者|义体医生|主治医师|实习医生|医生|博士|教授|老师|律师|侦探|警官|警部|督察|队长|局长|探长|警长|老板娘|老板|店主|掌柜|神父|修女|管家|船长|舰长|服务员|守夜人|守塔人|守灯人|店员|男顾客|女顾客|顾客|邻居|房东|朋友|同事|同学|死者|被害人|嫌疑人|目击者|证人)+/)
+        if(leadStrip){rawW=rawW.slice(leadStrip[0].length); st+=leadStrip[0].length}
+        const w=rawW.replace(/[在去来和与跟被把向对到于说称问看听找见查遇离返正又也却才刚已表认觉发告带陪].*$/,'')
+        if(w.length>=3&&/[·•‧・]/.test(w))addCand(w,st,90,{isWest:true})
+      }
+      // 2. 复姓角色匹配（欧阳、司马、上官、诸葛、慕容、夏侯、南宫、东方、西门 等，避开地名/机构）
+      const rComp=new RegExp(`(${csn})([\\u4e00-\\u9fa5]{1,2})`,'g')
+      while((m=rComp.exec(text))!==null){
+        const cs=m[1], rest=m[2], full=cs+rest, st=m.index, en=st+full.length
+        const after=text.slice(en,en+2), before=text.slice(Math.max(0,st-4),st)
+        // 排冲突：地名/机构后缀直接排除
+        if(/^(?:路|街|站|门|大道|大街|航空|明珠|大厦|酒店|公园|广场|大学|医院|学校|银行|市场|中心|村|镇|县|区|市|外|内)/.test(rest)||/^(?:路|街|站|大道|大街|航空|明珠|大厦|酒店|公园|广场|大学|医院|学校|银行|市场|中心)/.test(after))continue
+        // 截掉混入的连词/动词（如 司马迁和 → 司马迁，欧阳震转 → 欧阳震，端木青从 → 端木青）
+        let trimmed=full
+        if(roleMStop.test(rest[0]||'')) trimmed=cs
+        else if(rest.length===2 && (roleMStop.test(rest[1])||tr.test(rest[1]))) trimmed=cs+rest[0]
+        if(trimmed.length===2 && /^(?:东方|西门|南宫|北堂|长孙)$/.test(trimmed) && !/(?:大侠|女侠|先生|小姐|掌柜|道长|神父|说|道|问|笑|称|见|找|跟|和|与)/.test(before+text.slice(st+2,st+4)))continue
+        const afterTrim=text.slice(st+trimmed.length,st+trimmed.length+2)
+        const hasContext=/(?:大侠|女侠|先生|小姐|夫人|少爷|公子|掌柜|道长|神父|博士|教授|老师|警官|侦探|法医|名叫|叫做|名为|问|找|见|和|与|跟|被|向|对|给|告诉|提醒|怀疑|通知|联系|了)/.test(before)||/(?:说|道|称|问|笑|哭|走|跑|看|听|拿|拔|抽|留|回|去|来|离|表|转|连|急|冷|皱|低|大|悄|偷|暗|独|在|和|与|跟|随|潜|躲|逃|却|仍|从|的|[，,。；;！!？?])/.test(afterTrim)||(trimmed.length>=3&&/的$/.test(before))
+        if(hasContext) addCand(trimmed, st, trimmed.length>=3?90:78, {fromCompound:true, fromRole:true})
+      }
+      // 3. 英文/西式头衔人名（Dr. Smith、Mr. Black、名叫 Alice）
+      const rEngTitle=/\b((?:Dr|Mr|Mrs|Ms|Prof|Sir|Lord|Lady)\.?\s+[A-Z][a-zA-Z]{1,14}(?:\s+[A-Z][a-zA-Z]{1,14})?)\b/g
+      while((m=rEngTitle.exec(text))!==null)addCand(m[1], m.index, 88, {isEng:true})
+      const rEngCtx=/(?:名叫|叫做|名为|嫌疑人[：:]|死者[：:]|被害人[：:]|证人[：:])\s*([A-Z][a-zA-Z]{1,14}(?:\s+[A-Z][a-zA-Z]{1,14})?)\b/g
+      while((m=rEngCtx.exec(text))!==null)addCand(m[1], m.index+m[0].indexOf(m[1]), 86, {isEng:true})
+      // 4. 身份/称谓前缀 + 人名（支持 复姓 / 老X / 小X / 阿X / 常见单姓）
+      const rp='(?:名叫|叫做|名为|店员|男顾客|女顾客|顾客|老板娘|老板|店主|掌柜|经理|主管|员工|服务员|收银员|保安|门卫|黑客|守塔人|守灯人|守夜人|舰长|船长|船副|乘警|捕快|捕头|衙役|县令|知府|丫鬟|镖头|工程师|研究员|实验员|保镖|助理|秘书|司机|厨师|大厨|义体医生|主治医师|实习医生|医生|医师|护士长|护士|法医|警察|民警|警官|刑警|警部|督察|巡警|探长|警长|侦探|律师|记者|作家|摄影师|商人|站长|气象员|机械师|房东|邻居|同事|同学|班长|朋友|女侠|大侠|公子|师父|师傅|大师|修手机的|修车的|会计|前台|孩子|男孩|女孩|男人|女人|男子|女子|老人|青年|少年|少女|死者|被害人|受害者|嫌疑人|目击者|证人|管家|女仆|仆人|神父|修女|道长|村长|香客|博士|教授|老师|校长|院长|报警人|报案人|伯爵|男爵|侯爵|公爵|将军|先生|女士|小姐|夫人|少爷)'
+      const r1=new RegExp(`${rp}\\s*((?:${csn})[\\u4e00-\\u9fa5]{1,2}|(?:阿[\\u4e00-\\u9fa5]{1,2}|[老小][\\u4e00-\\u9fa5]{1,3})|[${sn}][\\u4e00-\\u9fa5]{1,2})`,'g')
+      while((m=r1.exec(text))!==null){
+        const st = m.index + m[0].length - m[1].length
+        let cand=m[1].trim().replace(trPhrase,'').replace(tr,'')
+        const isComp=new RegExp(`^(?:${csn})`).test(cand)
+        if(/^[老小]/.test(cand))cand=cand.replace(/[称说问道表回发看听去来在的当昨今却又也则就正和与跟及并被把向对派往随前].*$/,'')
+        else if(cand.length>=3&&!isComp)cand=cand.replace(new RegExp(`${roleMStop.source}$`),'')
+        if(/^[老小][\u4e00-\u9fa5]{1,3}$/.test(cand)&&!sw.has(cand)&&!placeCharRe.test(cand[1]||''))addCand(cand,st,82,{fromRole:true})
+        else addCand(cand,st,isComp?92:82,{fromRole:true,fromCompound:isComp})
+      }
+      // 5. 常见简称「老X / 小X」
+      const rNick=new RegExp(`(?:^|[，,。.！!？?；;：:\\s在到从于被向跟和与给叫找见问等])([老小][${sn}])(?=$|[，,。.！!？?；;：:\\s在的了去来有说看听讲问打写读走跑提拿端进出站坐住称表示回忆发现看找等被向跟和与])`,'g')
+      while((m=rNick.exec(text))!==null){const nk=m[1], st=m.index+m[0].length-nk.length; if(!sw.has(nk))addCand(nk,st,76,{fromRole:true})}
+      // 6. 阿X 昵称（避开阿卡姆等外国地名）
       const r2=/阿([\u4e00-\u9fa5])/g
-      while((m=r2.exec(text))!==null){const nk='阿'+m[1];if(!['阿姨','阿哥','阿婆','阿公','阿爸','阿妈'].includes(nk))found.push(nk)}
-      const r3=new RegExp(`(?:问|找|见|见到|看到|看见|遇见|碰到|接待了?|联系|通知|告诉|提醒|怀疑|跟踪|杀死|伤害|认识|被|向|跟|和|与|给)(?:一名|一位|一个|那个|那名|这名)?\\s*((?:阿[\\u4e00-\\u9fa5]|[${sn}][\\u4e00-\\u9fa5]{1,2}))`,'g')
-      while((m=r3.exec(text))!==null)push(m[1])
-      const r4=new RegExp(`([${sn}][\\u4e00-\\u9fa5]{1,2})(?:后来|当时|又|也|却|才|刚|正|已经|一直|立刻|马上|突然)?(?:说|道|问|答|回答|回忆|表示|认为|发现|看到|看见|听说|怀疑|决定|买了?|去|前往|返回|回到|离开|进来|走进|走出|留下|递给|拿出|掏出|打开|关上|住|跑|逃|哭|笑|点头|摇头|盯着|看着|结账)`,'g')
-      while((m=r4.exec(text))!==null)push(m[1])
-      const r5=new RegExp(`([${sn}](?:记者|医生|教授|老师|律师|侦探|警官|队长|局长|老板|店主|先生|女士|小姐))`,'g')
-      while((m=r5.exec(text))!==null)found.push(m[1])
-      for(const rk of ['同班孩子','同班同学','双方家长','凶手','法医','管家','女仆','警察','侦探','医生','护士','律师','房东','邻居','目击者','证人','嫌疑人'])if(text.includes(rk))found.push(rk)
-      const list=uniq(found)
-      return list.filter(n=>!(n.length===3&&(list.some(o=>o.length===2&&n.startsWith(o))||knownPeople.some(o=>o.length===2&&n.startsWith(o)))))
+      while((m=r2.exec(text))!==null){
+        const nk='阿'+m[1], nxt=text[m.index+2]||''
+        if(['阿姨','阿哥','阿婆','阿公','阿爸','阿妈'].includes(nk))continue
+        if(isInPlaces(nk)||(/[姆尔伯斯特拉]/.test(nxt)&&isInPlaces(nk+nxt)))continue
+        addCand(nk,m.index,76,{fromRole:true})
+      }
+      // 7. 姓氏 + 称谓（中文 + 日系敬称 桑/君/酱/警部/督察/大人/伯爵 等）
+      const r5=new RegExp(`([${sn}](?:大小姐|二小姐|三小姐|大少爷|二少爷|记者|医生|医师|博士|教授|老师|律师|侦探|警官|警部|督察|巡警|队长|局长|探长|警长|老板|店主|掌柜|捕快|捕头|神父|修女|道长|大师|大侠|女侠|管家|院长|校长|船长|伯爵|男爵|侯爵|公爵|将军|大夫|大爷|大妈|大婶|先生|女士|小姐|夫人|太太|少爷|公子|老爷|大人|婶|伯|桑|君))`,'g')
+      while((m=r5.exec(text))!==null){
+        const prev=text[m.index-1]||''
+        if(m[1].endsWith('医生')&&/[实见女男]/.test(prev))continue
+        if(m[1].endsWith('医师')&&/[治副主实]/.test(prev))continue
+        if(m[1].endsWith('侦探')&&/[私名大老小女男]/.test(prev))continue
+        addCand(m[1],m.index,82,{fromRole:true})
+      }
+      // 7b. 无常见中国姓氏的日系/译名 + 小姐/先生/桑/君/警部（如 美雪小姐、田中桑、小林警部）
+      const rJp=/(?:^|[，,。.！!？?；;：:\s陪找见问称说道和与跟被向对给])([小老][\u4e00-\u9fa5](?:警部|督察|探长|警长|先生|小姐|医生|老师|伯|婶|爷)|[\u4e00-\u9fa5]{2}(?:小姐|先生|太太|夫人|桑|君|酱|警部|督察|伯爵|大人))/g
+      while((m=rJp.exec(text))!==null){
+        const w=m[1], st=m.index+m[0].length-w.length
+        if(!/^(?:这位|那位|一位|一名|几个|大小|二小|三小|大少|二少|老太|老先|两位|各位|某位|所有)/.test(w))addCand(w,st,84,{fromRole:true})
+      }
+      // 8. 动作锚点（含 见过 / 整理 / 张望 / 联系 / 失联 / 发来 + 角色 M 截断）
+      const r3=new RegExp(`(?:问过?|找过?|见过?|见到|看到过?|看见|遇见过?|碰到过?|接待了?|联系过?|通知过?|告诉过?|提醒过?|怀疑过?|跟踪|杀死|伤害|认识过?|撞见|被|向|跟|和|与|给|等过?)(?:一名|一位|一个|那个|那名|这名)?\\s*((?:阿[\\u4e00-\\u9fa5]|[${sn}][\\u4e00-\\u9fa5]{1,2}))`,'g')
+      while((m=r3.exec(text))!==null){const raw=m[1], st=m.index+m[0].length-raw.length; addCand(raw,st,66)}
+      const r4=new RegExp(`([${sn}][\\u4e00-\\u9fa5]{1,2})(?:后来|当时|又|也|却|才|刚|正|已经|一直|立刻|马上|突然|连忙|急忙|转身|冷笑|皱眉|低声|大声|曾经|曾)?(?:说|称|道|问|答|回答|回忆|表示|认为|发现|看到|看见|听说|怀疑|决定|买了?|去|前往|返回|回到|离开|进来|走进|走出|留下|递给|拿出|掏出|打开|关上|住|跑|逃|哭|笑|点头|摇头|盯着|看着|结账|失联|失踪|遇害|出事|受伤|发来|解释|辩解|承认|否认|整理|张望|碰面|见面|争执|埋伏|检查|询问|查看|寻找|记录|核查|调查|研究|分析|曾在)`,'g')
+      while((m=r4.exec(text))!==null)addCand(m[1],m.index,66)
+      const r6=new RegExp(`(?:^|[，,。.！!？?；;：:\\s])([${sn}][\\u4e00-\\u9fa5]{1,2})在[^，,。.；;]{1,12}(?:整理|张望|争执|埋伏|检查|询问|查看|记录|核查|调查|研究|分析|碰面|见面|喝茶|休息|值班|等待|守候|等候|巡逻|熟睡|工作|办公|见过?|等|找|查|翻|买|喝|吃|坐|站|看)`,'g')
+      while((m=r6.exec(text))!==null)addCand(m[1],m.index+m[0].length-m[0].trimStart().length,66)
+      // 9. 只有没有识别出对应具体姓名时才保留泛称角色（跳过冒号标签键如「嫌疑人：」「证人：」）
+      for(const rk of ['同班孩子','同班同学','双方家长','凶手','法医','管家','女仆','警察','侦探','医生','护士','律师','房东','邻居','目击者','证人','嫌疑人']){
+        const idx=text.indexOf(rk); if(idx<0)continue
+        if(new RegExp(`(?:^|[\\n，,；;。.\\s])${rk}\\s*[：:]`).test(text))continue
+        if(rk==='法医'&&/法医意见|法医推断|法医鉴定/.test(text))continue
+        if(rk==='管家'&&cands.some(x=>x.name.length>=3&&x.name.endsWith('管家')))continue
+        if(rk==='侦探'&&cands.some(x=>x.score>=80)&&/侦探\s*[\u4e00-\u9fa5A-Za-z]/.test(text))continue
+        if(rk==='医生'&&(cands.length>0&&/义体医生|主治医师|实习医生/.test(text)))continue
+        if(rk==='护士'&&/护士长/.test(text)&&cands.length>0)continue
+        if(rk==='邻居'&&/邻居(?:老|小|[赵钱孙李周吴郑王陈林张黄])/.test(text))continue
+        cands.push({name:rk,start:idx,end:idx+rk.length,score:40,fromRole:false})
+      }
+      // 10. 冲突消解（Span NMS）：高置信度且结构完整的候选胜出，剔除被包含的残片
+      cands.sort((a,b)=>(b.score-a.score)||(b.name.length-a.name.length)||(a.start-b.start))
+      const kept=[]
+      for(const c of cands){
+        if(c.start>=0 && kept.some(k=>k.start>=0 && c.start<k.end && c.end>k.start && (k.score>c.score || (k.score===c.score && k.name.length>=c.name.length)))) continue
+        kept.push(c)
+      }
+      // 按文本中保留下来的最佳集合做名称去重与前缀残片清洗（保留复姓全名如“欧阳震”）
+      const list=uniq(kept.map(x=>x.name))
+      return list.filter(n=>{
+        if(n.length===3&&list.some(o=>o.length>n.length&&o.startsWith(n)&&/(?:小姐|少爷|老爷|夫人|太太)$/.test(o)))return false
+        if(n.length>=3&&!n.includes('·')&&!new RegExp(`^(?:${csn})`).test(n)&&(list.some(o=>o.length===2&&n.startsWith(o)&&!/^(?:大小姐|二小姐|三小姐|大少爷|二少爷|管家|神父|博士|老师|记者|医生)/.test(n.slice(1)))||knownPeople.some(o=>o.length===2&&n.startsWith(o)&&!n.slice(2))))return false
+        // 如果已有“欧阳震”，踢掉残片“阳震”
+        if(n.length===2&&list.some(o=>o.length>=3&&o.endsWith(n)&&new RegExp(`^(?:${csn})`).test(o)))return false
+        return true
+      })
     }
     function deriveDefaultEventText(rawText, body, timeText, places) {
       const trimmed=body.trim()
@@ -4166,22 +5012,206 @@
       const found = []
       const src = String(text || '')
       for (const ki of knownItems) if (ki && src.includes(ki)) found.push(ki)
-      const itemSuffix = '(?:值班日志|旧档案|黑色钱包|矿泉水|热咖啡|充电线|录音笔|手术刀|旧钥匙|日记本|工作日志|证明书|检测报告|利器|匕首|小刀|菜刀|水果刀|剪刀|凶器|手枪|子弹|绳索|绳子|铁链|锁扣|冰粒|冰柜|药瓶|药丸|毒药|酒瓶|咖啡|钱包|钥匙|手机|相机|胶卷|照片|信封|信件|纸条|账本|合同|报告|发票|车票|日志|日记|档案|手表|戒指|项链|眼镜|大衣|外套|雨伞|手套|香烟|烟|打火机|硬盘|U盘|磁带|印章|指纹|血迹|锈迹|划痕)'
-      const bad = new Set(['这个','那个','什么','东西','物品','东西的','资料','时间','地点','自己','对方','双方','他们','我们','你们','这里','那里','照片上','手机屏'])
-      const clean = r => String(r || '').trim().replace(/^[，,。.！!？?；;：:\s的了着与和及跟并]+/, '').replace(/^[一二三两四五六七八九十几半每这那]+[把个根瓶包本张份颗枚套只条台块件杯罐盒副]/, '').replace(/(?:内|里|上|下|中|旁|处|的)$/, '').trim()
+      const itemSuffix = '(?:值班日志|旧档案|黑色钱包|矿泉水|热咖啡|充电线|录音笔|手术刀|旧钥匙|钥匙串|日记本|工作日志|证明书|检测报告|尸检报告|验尸报告|法医鉴定|病历档案|诊断书|档案袋|密码本|门禁卡|黑匣子|监控录像|录像带|注射器|望远镜|手电筒|打字机|手提箱|行李箱|保险箱|密码锁|笔记本电脑|利器|匕首|小刀|菜刀|水果刀|剪刀|凶器|手枪|子弹|弹壳|弹头|刀片|木棍|铁棍|锤子|扳手|钢笔|手铐|针筒|试管|标本|药剂|粉末|纤维|毛发|脚印|鞋印|绳索|绳子|铁链|锁扣|锁头|冰粒|冰柜|药瓶|药丸|毒药|酒瓶|咖啡|钱包|钥匙|手机|相机|胶卷|胶片|底片|照片|信封|信件|书信|遗书|绝笔|密信|纸条|账本|合同|报告|发票|收据|小票|车票|机票|船票|房卡|名片|银行卡|支票|工牌|身份证|护照|日志|日记|档案|卷宗|名册|名单|地图|图纸|蓝图|海报|报纸|剪报|杂志|笔录|手稿|古籍|秘籍|令牌|玉佩|符咒|香炉|油灯|烛台|蜡烛|火柴|面具|徽章|胸针|怀表|手表|戒指|项链|耳环|发卡|眼镜|大衣|外套|雨伞|手套|香烟|烟头|烟灰|烟|打火机|硬盘|U盘|芯片|存储器|光盘|录像|录音|磁带|印章|指纹|血迹|锈迹|划痕|拖鞋|皮鞋|背包|木盒|铁盒|水杯|酒杯|茶杯|玻璃杯|平板|电脑)'
+      const bad = new Set(['这个','那个','什么','东西','物品','东西的','资料','时间','地点','自己','对方','双方','他们','我们','你们','这里','那里','照片上','手机屏','编号','证物','物证','道具','备注','说明','描述','名称'])
+      const clean = r => String(r || '').trim().replace(/^[，,。.！!？?；;：:\s的了着与和及跟并]+/, '').replace(/^[一二三两四五六七八九十几半每这那]+[把个根瓶包本张份颗枚套只条台块件杯罐盒副枚]+/, '').replace(/(?:内|里|上|下|中|旁|处|的)$/, '').trim()
       let m
-      const rCtx = new RegExp(`(?:买了?|购入|购买|遗落了?|留下了?|掏出|拿出|递给|捡到|发现|带着|拿着|握着|沾有|留有|穿着|戴着|打开|查看|翻看|找到|丢失|携带|使用(?:了)?)(?:了)?(?:[一二三两四五六七八九十几半]?[把个根瓶包本张份颗枚套只条台块件杯罐盒副])?([^，,。.！!？?；;：:\\s和与及跟并的了着、]{0,3}${itemSuffix})`, 'g')
+      const rCtx = new RegExp(`(?:买了?|购入|购买|遗落了?|留下了?|掏出|拿出|递给|捡到|发现|带着|拿着|握着|沾有|留有|穿着|戴着|打开|查看|翻看|找到|丢失|携带|缴获|封存|提取|送检|使用(?:了)?)(?:了)?(?:[一二三两四五六七八九十几半]?[把个根瓶包本张份颗枚套只条台块件杯罐盒副枚])?([^，,。.！!？?；;：:\\s和与及跟并的了着、]{0,4}${itemSuffix})`, 'g')
       while ((m = rCtx.exec(src)) !== null) {
         const c = clean(m[1])
-        if (c.length >= 1 && c.length <= 8 && !bad.has(c)) found.push(c)
+        if (c.length >= 1 && c.length <= 10 && !bad.has(c)) found.push(c)
       }
       const rDirect = new RegExp(itemSuffix, 'g')
       while ((m = rDirect.exec(src)) !== null) {
         const c = clean(m[0])
-        if (c.length >= 2 && c.length <= 8 && !bad.has(c)) found.push(c)
+        if (c.length >= 2 && c.length <= 10 && !bad.has(c)) found.push(c)
       }
       const list = uniq(found)
-      return list.filter(it => !list.some(o => o !== it && o.length > it.length && o.endsWith(it) && o.length <= 8))
+      return list.filter(it => !list.some(o => o !== it && o.length > it.length && o.endsWith(it) && o.length <= 10))
+    }
+
+    function extractEvidenceList(rawText) {
+      const entries = [], seen = new Set()
+      const badName = /^(?:证物|物证|编号|序号|名称|物品|道具|备注|说明|发现地|描述|无|暂无|待查|未知|-+)$/
+      const pushEv = (name, code = '', desc = '', location = '') => {
+        const n = String(name || '').trim().replace(/^[「『“"'【\[]+|[」』”"'】\]]+$/g, '').trim()
+        if (!n || n.length > 24 || badName.test(n)) return
+        if (/^[-—=*|]+$/.test(n)) return
+        const key = n
+        if (seen.has(key)) return
+        seen.add(key)
+        entries.push({ code: String(code || '').trim(), name: n, desc: String(desc || '').trim(), location: String(location || '').trim(), checked: true })
+      }
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+      const hasEvHeader = /证物清单|物证清单|道具清单|证据目录|证物表/.test(rawText)
+      let inEvTable = false, colIdx = null
+      for (const line of lines) {
+        // Markdown 证物表格：| 编号 | 证物名称 | 备注/发现地 |
+        if (/^\|.*\|$/.test(line)) {
+          const cells = line.split('|').slice(1, -1).map(s => s.trim())
+          if (cells.every(c => /^[:\-—\s]+$/.test(c))) continue
+          const hdrHit = cells.findIndex(c => /^(?:证物|物证|道具|物品|证据)(?:名称|名)?$/.test(c))
+          if (hdrHit >= 0) {
+            inEvTable = true
+            colIdx = {
+              code: cells.findIndex(c => /^(?:编号|序号|代号)$/.test(c)),
+              name: hdrHit,
+              desc: cells.findIndex(c => /^(?:备注|说明|描述|特征|详情|内容)$/.test(c)),
+              loc: cells.findIndex(c => /^(?:发现地|地点|位置|来源|保管处)$/.test(c))
+            }
+            continue
+          }
+          if (inEvTable && colIdx && colIdx.name >= 0 && cells[colIdx.name]) {
+            pushEv(cells[colIdx.name], colIdx.code >= 0 ? cells[colIdx.code] : '', colIdx.desc >= 0 ? cells[colIdx.desc] : '', colIdx.loc >= 0 ? cells[colIdx.loc] : '')
+            continue
+          }
+        } else { inEvTable = false; colIdx = null }
+
+        // 行式证物：证物1：沾血的银质怀表（发现于书房抽屉） / 物证A-03: 黑色录音笔 — 电池耗尽
+        let m = line.match(/^(?:[\[【]?(?:证物|物证|道具|遗物|证据)\s*([A-Za-z0-9\-_]{0,10})[\]】]?)\s*[：:｜|]\s*(.+)$/)
+        if (m) {
+          const code = m[1] || '', rest = m[2].trim()
+          const parts = rest.split(/[—－–]{1,2}|[｜|]|（(?=.+）$)/)
+          if (parts.length >= 2) {
+            const name = parts[0].trim()
+            const desc = parts.slice(1).join('，').replace(/）$/, '').trim()
+            pushEv(name, code, desc)
+          } else {
+            // 若冒号后用逗号/顿号列了多项（如 证物：胶卷、黑色钱包），逐项收进去
+            const arr = splitListValue(rest)
+            if (arr.length > 1) arr.forEach(a => pushEv(a, code, ''))
+            else pushEv(rest, code, '')
+          }
+          continue
+        }
+        // 在有“证物清单”标题时，识别编号项：1. 染血令牌：刻有“青云”二字
+        if (hasEvHeader) {
+          m = line.match(/^(?:\d+[.、）)]|[•\-*])\s*([^：:｜|—（）]{1,18})(?:[：:｜|—－–]|（)\s*(.+?)?）?$/)
+          if (m) pushEv(m[1], '', m[2] || '')
+        }
+      }
+      return entries
+    }
+
+    function extractRelationsFromText(rawText, knownPeople = []) {
+      const rels = [], seen = new Set()
+      const badName = /^(?:人物[AB甲乙12]?|甲|乙|对象|双方|姓名|名称|关系|备注|说明|无|暂无|待查|未知|其他|编号|序号|-+)$/
+      const cleanName = s => String(s || '').trim()
+        .replace(/^(?:与|和|跟|对|向|被|疑犯|嫌疑人|死者|被害人|证人|角色|人物)\s*/, '')
+        .replace(/[：:，,。.；;（）()\[\]【】「」"'`]/g, '').trim()
+      const cleanLabel = s => String(s || '').trim()
+        .replace(/^[为是称系]\s*/, '')
+        .replace(/[。；;，,]+$/, '').trim().slice(0, 20)
+      const pushRel = (a, b, label, note = '') => {
+        const na = cleanName(a), nb = cleanName(b), lb = cleanLabel(label)
+        if (!na || !nb || !lb || na === nb) return
+        if (na.length > 10 || nb.length > 10 || badName.test(na) || badName.test(nb) || badName.test(lb)) return
+        const pairKey = na < nb ? `${na}||${nb}||${lb}` : `${nb}||${na}||${lb}`
+        if (seen.has(pairKey)) return
+        seen.add(pairKey)
+        rels.push({ a: na, b: nb, label: lb, note: String(note || '').trim(), checked: true })
+      }
+
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+      let subject = ''
+      for (const line of lines) {
+        const sm = line.match(/^(?:姓名|人物|死者|被害人|对象|角色)\s*[：:]\s*([^\s，,、；;（(]{1,12})/)
+        if (sm) { subject = sm[1].trim(); break }
+      }
+
+      let inRelTable = false, rCol = null
+      for (const line of lines) {
+        // 1. Markdown 人际关系表：| 人物A | 人物B | 关系 | 备注 |
+        if (/^\|.*\|$/.test(line)) {
+          const cells = line.split('|').slice(1, -1).map(s => s.trim())
+          if (cells.every(c => /^[:\-—\s]+$/.test(c))) continue
+          const relIdx = cells.findIndex(c => /^(?:关系|人物关系|关联|关系类型|联系)$/.test(c))
+          if (relIdx >= 0) {
+            inRelTable = true
+            let pA = cells.findIndex(c => /^(?:人物A|甲方|人物1|角色A|对象A|A|主体|姓名)$/.test(c))
+            let pB = cells.findIndex((c, i) => i !== pA && /^(?:人物B|乙方|人物2|角色B|对象B|B|对方|关联人|相关人|对象)$/.test(c))
+            if (pA < 0 && relIdx >= 2) { pA = 0; pB = 1 }
+            rCol = { a: pA, b: pB, rel: relIdx, note: cells.findIndex(c => /^(?:备注|说明|详情|描述|冲突)$/.test(c)) }
+            continue
+          }
+          if (inRelTable && rCol && rCol.a >= 0 && rCol.b >= 0 && rCol.rel >= 0) {
+            pushRel(cells[rCol.a], cells[rCol.b], cells[rCol.rel], rCol.note >= 0 ? cells[rCol.note] : '')
+            continue
+          }
+        } else { inRelTable = false; rCol = null }
+
+        // 2. 分隔符关系行：张三 — 李四：父子 / 周启明 -> 阿凯：修手机 / 林默 与 周记者：互相猜疑
+        let m = line.match(/^(?:\d+[.、）)]\s*|[•\-*]\s*)?([\u4e00-\u9fa5A-Za-z·•]{1,10})\s*(?:<->|↔|⇄|——|—|–|->|→|<-|←|与|和|跟|\/|\s-\s)\s*([\u4e00-\u9fa5A-Za-z·•]{1,10})\s*[：:｜|]\s*([^。\n]{1,36})/)
+        if (m) {
+          const left = m[1].trim(), right = m[2].trim(), rawLbl = m[3].trim()
+          if (!/^(?:时间|地点|证物|物证|道具|说明|备注|档案|标题|编号|人物|姓名|死因|死者|案发|接警|报案|现场|状态)$/.test(left)) {
+            const np = rawLbl.split(/[（(｜|]/, 2)
+            pushRel(left, right, np[0], (np[1] || '').replace(/[）)]$/, ''))
+            continue
+          }
+        }
+
+        // 3. 人物卡内嵌「关系：与李四为父子；怀疑王五」
+        if (subject) {
+          m = line.match(/^(?:人际关系|人物关系|关系|关联人物)\s*[：:]\s*(.+)$/)
+          if (m) {
+            for (const part of m[1].split(/[；;。、]+/).map(x => x.trim()).filter(Boolean)) {
+              let pm = part.match(/^(?:与|和|跟)([\u4e00-\u9fa5A-Za-z·•]{1,10}?)(?:曾经是|曾是|原是|本是|为|是|系|乃|互为|关系为|关系是)\s*(.{1,16})$/)
+              if (pm) { pushRel(subject, pm[1], pm[2]); continue }
+              pm = part.match(/^(怀疑|暗恋|痛恨|憎恨|怨恨|嫉妒|监视|跟踪|威胁|保护|依赖|信任|雇佣|效忠|欺骗|背叛|勒索|害怕|崇拜|讨厌|调查|寻找|认识)([\u4e00-\u9fa5A-Za-z·•]{1,10})$/)
+              if (pm) { pushRel(subject, pm[2], pm[1]); continue }
+              pm = part.match(/^([\u4e00-\u9fa5A-Za-z·•]{1,10})\s*[（(](.{1,14})[）)]$/)
+              if (pm) { pushRel(subject, pm[1], pm[2]); continue }
+            }
+            continue
+          }
+        }
+
+        // 4. 括号关系：张伟（李梅的前夫）/ 王明：林雪的导师
+        m = line.match(/([\u4e00-\u9fa5A-Za-z·•]{2,10})\s*[（(：:]\s*([\u4e00-\u9fa5A-Za-z·•]{2,10})的(父亲|母亲|爸爸|妈妈|妻子|丈夫|前夫|前妻|哥哥|弟弟|姐姐|妹妹|兄长|师兄|师姐|师弟|师妹|师傅|师父|徒弟|儿子|女儿|表哥|表弟|表姐|表妹|堂哥|堂弟|朋友|好友|同事|搭档|上司|下属|老板|员工|助手|助理|管家|女仆|导师|老师|学生|情人|恋人|未婚妻|未婚夫|同学|室友|邻居|房东|租客|仇人|宿敌|债主|线人|雇主|医生|律师)[）)]?/)
+        if (m) { pushRel(m[1], m[2], m[3]); continue }
+
+        // 5. 自然语言句：A是B的XX / A与B是(曾是)XX
+        const reIs = /([\u4e00-\u9fa5A-Za-z·•]{2,8})是([\u4e00-\u9fa5A-Za-z·•]{2,8})的(父亲|母亲|爸爸|妈妈|妻子|丈夫|前夫|前妻|哥哥|弟弟|姐姐|妹妹|师兄|师姐|师弟|师妹|师傅|师父|徒弟|儿子|女儿|朋友|好友|同事|搭档|上司|下属|老板|员工|助手|助理|管家|导师|老师|学生|情人|恋人|未婚妻|未婚夫|同学|室友|邻居|房东|租客|仇人|宿敌|债主|线人|雇主|老顾客|熟客)/g
+        while ((m = reIs.exec(line)) !== null) pushRel(m[1], m[2], m[3])
+        const reMutual = /([\u4e00-\u9fa5A-Za-z·•]{2,8})(?:与|和|跟)([\u4e00-\u9fa5A-Za-z·•]{2,8})(?:曾经是|曾是|原是|本是|互为|都是|是|为)(夫妻|父子|父女|母子|母女|兄弟|姐妹|兄妹|姐弟|恋人|情侣|同事|搭档|朋友|好友|同学|室友|邻居|师徒|合伙人|对手|仇敌|仇人|宿敌)/g
+        while ((m = reMutual.exec(line)) !== null) pushRel(m[1], m[2], m[3])
+      }
+      return rels
+    }
+
+    function detectDossierInfo(rawText) {
+      const s = String(rawText || '').trim()
+      let docType = '', pureKind = ''
+      if (/尸检报告|验尸报告|法医鉴定|解剖报告/.test(s)) docType = '尸检/法医报告'
+      else if (/询问笔录|审讯笔录|审讯记录|口供记录/.test(s)) docType = '询问笔录'
+      else if (/人际关系表|人物关系表|关系图谱|关系清单/.test(s)) { docType = '人际关系表'; pureKind = 'relations' }
+      else if (/证物清单|物证清单|道具清单|证据目录|证物表/.test(s)) { docType = '证物清单'; pureKind = 'evidence' }
+      else if (/人物档案|角色档案|人员档案|人物卡|嫌疑人档案/.test(s)) { docType = '人物档案'; pureKind = 'person' }
+      else if (/地点档案|场所档案|现场档案/.test(s)) { docType = '地点档案'; pureKind = 'place' }
+      else if (/病历档案|门诊病历|住院记录|诊断证明/.test(s)) docType = '病历档案'
+      else if (/警情通报|立案决定|案情通报|案件卷宗|卷宗/.test(s)) docType = '案件卷宗'
+      else if (/值班日志|航海日志|工作日志|实验日志/.test(s)) docType = '日志档案'
+      else if (/遗书|绝笔|匿名信|密信|信件/.test(s)) docType = '书信/遗书'
+
+      const cm = s.match(/(?:档案编号|卷宗编号|案件编号|编号|证物号)\s*[：:]\s*([A-Za-z0-9\-_\/]+)/)
+      const docCode = cm ? cm[1].trim() : ''
+      let subject = ''
+      const sm = s.match(/(?:姓名|人物|死者|被害人|对象|角色|地点名称|场所名称)\s*[：:]\s*([^\s，,、；;\n]{1,16})/)
+      if (sm) subject = sm[1].trim()
+
+      const noteParts = []
+      for (const line of s.split(/\r?\n/)) {
+        const kv = line.trim().match(/^(年龄|性别|职业|身份|特征|外貌|死因|备注|描述|简介|说明|居住地|籍贯|死前状态|法医意见)\s*[：:]\s*(.+)$/)
+        if (kv) noteParts.push(`${kv[1]}：${kv[2].trim()}`)
+      }
+      // 无标题智能推断：没写“人物档案/地点档案”表头时，只要是结构化字段也自动识别！
+      if (!docType && subject && /(?:年龄|性别|职业|身份|特征|外貌|居住地|籍贯|关系)\s*[：:]/.test(s) && /(?:姓名|全名|真名|化名|人物|对象|角色)\s*[：:]/.test(s) && !/死亡时间|死因|尸检|验尸|法医/.test(s)) {
+        docType = '人物档案'; pureKind = 'person'
+      } else if (!docType && subject && /(?:地点名称|场所名称|现场名称)\s*[：:]/.test(s) && /(?:描述|简介|备注|特征|说明)\s*[：:]/.test(s)) {
+        docType = '地点档案'; pureKind = 'place'
+      }
+      return { docType, docCode, subject, noteSummary: noteParts.join('；'), pureKind, applyNote: Boolean((pureKind === 'person' || pureKind === 'place') && subject && noteParts.length) }
     }
 
     function extractPersonRelations() {
@@ -4303,18 +5333,35 @@
       let ht='', body=rawText.trim()
       const hm=body.match(/^\[[^\]]+\]\s*(\d{1,2}:\d{2}(?::\d{2})?)?\s*[：:]\s*/); if(hm){ht=hm[1]||'';body=body.slice(hm[0].length)}
       let timeText='', places=[], people=[], items=[]
+      const badPlaceVal=/^(?:未知|待查|不详|暂无|未明|不明|待定|无|空|—|-)+$/
       for(const line of body.split(/\r?\n/)){
         const kv=line.trim().match(/^([\u4e00-\u9fa5A-Za-z]{1,8})\s*[：:]\s*(.+)$/); if(!kv)continue
         const k=kv[1].trim(), v=kv[2].trim()
-        if(/^(?:时间|案发时间|死亡时间|发生时间|日期|年代)$/.test(k)&&!timeText)timeText=extractAllTimes(v)[0]||v
-        else if(/^(?:地点|位置|案发地点|现场|发生地|所在)$/.test(k))places.push(...splitListValue(v))
-        else if(/^(?:人物|死者|被害人|受害者|嫌疑人|目击者|证人|涉案人员|相关人员|当事人|角色|NPC|玩家)$/.test(k))people.push(...splitListValue(v))
-        else if(/^(?:证物|物证|道具|物品|遗物|线索物|关键物品)$/.test(k))items.push(...splitListValue(v))
+        if(/^(?:时间|接警时间|报案时间|案发时间|死亡时间|发生时间|日期|年代)$/.test(k)&&!timeText)timeText=extractAllTimes(v)[0]||v
+        else if(/^(?:地点|位置|案发地点|现场|发生地|所在)$/.test(k))places.push(...splitListValue(v).filter(x=>!badPlaceVal.test(x)))
+        else if(/^(?:姓名|全名|真名|化名|外号|昵称|人物|对象|档案对象|死者|被害人|受害者|嫌疑人|目击者|证人|涉案人员|相关人员|当事人|报警人|报案人|联系人|家属|角色|NPC|玩家)$/.test(k)){
+          people.push(...splitListValue(v).filter(x=>!badPlaceVal.test(x)).map(x=>x.replace(/^(?:会计|前台|司机|保安|经理|主管|助理|秘书|财务|店员|医生|医师|护士长|护士|法医|老师|记者|律师|警察|服务员|摄影师|黑客|掌柜|管家|道长|站长|气象员|机械师|船长|乘警|捕快)+/,'')))
+        }
+        else if(/^(?:证物|物证|道具|物品|遗物|线索物|关键物品)$/.test(k))items.push(...splitListValue(v).filter(x=>!badPlaceVal.test(x)))
       }
-      const allTimes=extractAllTimes(body); if(!timeText)timeText=allTimes[0]||ht
-      const fp=uniq([...places,...extractPlaces(body,kl)]), fpe=uniq([...people,...extractPeople(body,kp)]), fi=uniq([...items,...extractItems(body,ki)])
-      const d={id:null,kind:'clue',rawText,eventText:deriveDefaultEventText(rawText,body,timeText,fp),timeText,extraTimes:uniq(allTimes.filter(t=>t&&t!==timeText)),places:fp,people:fpe,items:fi,title:''}
-      d.title=deriveShortTitle(d); return d
+      const timeRes=extractAllTimes(body,true), allTimes=timeRes.values, timeSpans=timeRes.spans
+      if(!timeText) timeText = (ht && (!allTimes.length || /^(?:大前天|昨天|前天|昨晚|今天|刚才)(?:清晨|凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜间|深夜)?$/.test(allTimes[0]))) ? ht : (allTimes[0] || ht)
+      const rawFp=uniq([...places,...extractPlaces(body,kl)])
+      const fp=rawFp.filter(p=>!rawFp.some(o=>o!==p&&o.includes(p)&&o.length>p.length))
+      const dossier = detectDossierInfo(rawText)
+      const evidenceEntries = extractEvidenceList(rawText)
+      const rawPeople0 = uniq([...people, ...extractPeople(body, kp, fp, timeSpans)])
+      const extractedRels = extractRelationsFromText(rawText, uniq([...kp, ...rawPeople0]))
+      const relPeople = extractedRels.flatMap(r => [r.a, r.b])
+      const fpeAll = uniq([...rawPeople0, ...relPeople])
+      const fpe = fpeAll.filter(n => !(n.length >= 3 && n.endsWith('为') && fpeAll.includes(n.slice(0, -1))))
+      const fi=uniq([...items,...evidenceEntries.map(e=>e.name),...extractItems(body,ki)])
+      const d={id:null,kind:'clue',rawText,eventText:deriveDefaultEventText(rawText,body,timeText,fp),timeText,extraTimes:uniq(allTimes.filter(t=>t&&t!==timeText)),places:fp,people:fpe,items:fi,title:'',dossier,evidenceEntries,extractedRels}
+      d.title=deriveShortTitle(d)
+      if (dossier.docType && d.title && !d.title.includes(dossier.docType.slice(0,2))) {
+        d.title = `${dossier.docType}${dossier.subject ? '·' + dossier.subject : (d.title ? '·' + d.title.slice(0, 8) : '')}`
+      }
+      return d
     }
     function splitSentencesKeepPunct(text){const parts=[];for(const line of String(text||'').trim().split(/\r?\n+/)){const re=/[^。！？；;]+[。！？；;]?/g;let m;while((m=re.exec(line.trim()))!==null)if(m[0].trim())parts.push(m[0].trim())}return parts}
     function extractDatePrefix(t){const s=String(t||'').trim();return(s.match(/(\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*[日号])/)||s.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})\s*月\s*(?:\d{1,2}|[一二三四五六七八九十]{1,3})\s*[日号])/)||s.match(/(\d{4}\s*年\s*\d{1,2}\s*月)/)||s.match(/(\d{4}\s*年)/)||[])[1]||''}
@@ -4375,11 +5422,137 @@
     }
 
     // ============ 前台渲染 ============
+    function renderTimelineLayer() {
+      const layer = el('timelineLayer')
+      if (!layer) return
+      layer.innerHTML = ''
+      if (clusterMode !== 'time' || !timelineLayout) return
+      const tl = timelineLayout
+      tl.segments.forEach(s => {
+        const line = document.createElement('div')
+        line.className = 'tl-spine' + (s.dashed ? ' dashed' : '')
+        line.style.left = `${s.x}px`
+        line.style.top = `${s.y1}px`
+        line.style.height = `${Math.max(0, s.y2 - s.y1)}px`
+        layer.appendChild(line)
+      })
+      tl.gaps.forEach(g => {
+        const pill = document.createElement('div')
+        pill.className = `tl-gap-pill ${g.kind}`
+        pill.style.left = `${g.x}px`
+        pill.style.top = `${g.y}px`
+        if (g.major) {
+          const sl = document.createElement('span'); sl.className = 'tl-slash'; sl.textContent = '⫽'
+          pill.appendChild(sl)
+        }
+        pill.appendChild(document.createTextNode(g.label))
+        layer.appendChild(pill)
+      })
+      tl.anchors.forEach(a => {
+        const z = currentZones[a.zoneIdx]
+        if (!z) return
+        const dotY = Math.round(z.y + Math.min(z.h, 180) / 2)
+        const tick = document.createElement('div')
+        tick.className = `tl-tick ${a.precision}`
+        tick.style.left = `${a.spineX}px`
+        tick.style.top = `${dotY - 1}px`
+        tick.style.width = `${Math.max(12, z.x - a.spineX)}px`
+        layer.appendChild(tick)
+
+        const dot = document.createElement('div')
+        dot.className = `tl-dot ${a.precision}`
+        dot.style.left = `${a.spineX}px`
+        dot.style.top = `${dotY}px`
+        layer.appendChild(dot)
+
+        const box = document.createElement('div')
+        box.className = 'tl-anchor'
+        box.style.left = `${a.spineX - 196}px`
+        box.style.top = `${dotY}px`
+        const d = document.createElement('div'); d.className = 'tl-anchor-date'; d.textContent = a.label
+        const meta = document.createElement('div'); meta.className = 'tl-anchor-meta'
+        const pb = document.createElement('span'); pb.className = `tl-prec-badge ${a.precision}`; pb.textContent = getTimePrecisionLabel(a.precision)
+        meta.appendChild(pb)
+        box.appendChild(d); box.appendChild(meta)
+        if (a.rangeText) {
+          const rg = document.createElement('div'); rg.className = 'tl-anchor-range'; rg.textContent = a.rangeText
+          box.appendChild(rg)
+        }
+        layer.appendChild(box)
+      })
+      tl.seqArrows.forEach(ar => {
+        const arrow = document.createElement('div')
+        arrow.className = 'tl-seq-arrow'
+        arrow.style.left = `${ar.x}px`
+        arrow.style.top = `${ar.y}px`
+        arrow.textContent = '→'
+        layer.appendChild(arrow)
+      })
+      if (tl.dividerY !== null) {
+        const dv = document.createElement('div')
+        dv.className = 'tl-divider'
+        dv.style.left = `${tl.laneX}px`
+        dv.style.top = `${tl.dividerY}px`
+        dv.style.width = `${Math.max(460, tl.rightEdge - tl.laneX)}px`
+        dv.textContent = '以下为档案附录（人物 / 地点 / 证物 · 不占时间顺序）'
+        layer.appendChild(dv)
+      }
+    }
+
+    function renderTimelineNav() {
+      const nav = el('timelineNav')
+      if (!nav) return
+      if (clusterMode !== 'time' || !currentZones.length) {
+        nav.classList.remove('open')
+        nav.innerHTML = ''
+        return
+      }
+      nav.innerHTML = ''
+      currentZones.forEach((z, zi) => {
+        if (zi > 0) {
+          const arr = document.createElement('span'); arr.className = 'tnav-arrow'
+          arr.textContent = z.tier === 'archive' && currentZones[zi - 1].tier !== 'archive' ? '|' : '›'
+          nav.appendChild(arr)
+        }
+        const btn = document.createElement('button')
+        btn.type = 'button'; btn.className = 'tnav-chip'
+        btn.title = `跳转到「${z.label}」`
+        const dot = document.createElement('span'); dot.className = `tnav-dot ${z.precision || 'exact'}`
+        const lbl = document.createElement('span'); lbl.textContent = z.label
+        const cnt = document.createElement('span'); cnt.className = 'tnav-cnt'; cnt.textContent = `${z.count}`
+        btn.appendChild(dot); btn.appendChild(lbl); btn.appendChild(cnt)
+        btn.addEventListener('click', () => focusZone(zi))
+        nav.appendChild(btn)
+      })
+      nav.classList.add('open')
+    }
+
+    function focusZone(zi) {
+      const z = currentZones[zi]
+      const vp = el('boardViewport').getBoundingClientRect()
+      if (!z || !vp.width || !vp.height) return
+      const minX = z.timelineRow && z.tier !== 'archive' ? (z.x - 230) : (z.x - 32)
+      const bw = (z.x + z.w + 32) - minX, bh = z.h + 80
+      const safeTop = Math.max(118, (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ei-safe-top')) || 0) + 112)
+      const s = Math.min(1.0, Math.max(0.55, Math.min((vp.width - 48) / bw, (vp.height - safeTop - 70) / bh)))
+      view.scale = Number(s.toFixed(2))
+      view.x = Math.round((vp.width - bw * view.scale) / 2 - minX * view.scale)
+      view.y = Math.round(safeTop + ((vp.height - safeTop - 70) - bh * view.scale) / 2 - (z.y - 36) * view.scale)
+      applyView()
+      const dom = el('zonesLayer').querySelector(`.cluster-zone[data-zone-idx="${zi}"]`)
+      if (dom) {
+        dom.classList.add('zone-pulse')
+        setTimeout(() => dom.classList.remove('zone-pulse'), 1100)
+      }
+    }
+
     function renderZones() {
+      renderTimelineLayer()
+      renderTimelineNav()
       const layer = el('zonesLayer'); layer.innerHTML = ''
       currentZones.forEach((z, zi) => {
         const div = document.createElement('div')
-        div.className = 'cluster-zone' + (z.bgSrc ? ' has-bg' : '')
+        div.className = 'cluster-zone' + (z.bgSrc ? ' has-bg' : '') + (z.timelineRow ? ` timeline-row prec-${z.precision || 'exact'}` : '')
         div.dataset.zoneIdx = String(zi)
         div.style.left = `${z.x}px`; div.style.top = `${z.y}px`; div.style.width = `${z.w}px`; div.style.height = `${z.h}px`
         if (z.bgSrc) {
@@ -4443,6 +5616,7 @@
             })
             if (!zoneOffsets[clusterMode]) zoneOffsets[clusterMode] = {}
             zoneOffsets[clusterMode][z.label] = { dx: origZoneOff.dx + dx, dy: origZoneOff.dy + dy }
+            if (clusterMode === 'time') renderTimelineLayer()
             drawStrings()
           }
           const up = () => {
@@ -4594,8 +5768,15 @@
         const eyebrow = document.createElement('div'); eyebrow.className = 'card-eyebrow'
         const pill = document.createElement('span'); pill.className = 'card-type-pill'
         pill.textContent = clue.kind === 'person' ? '人物档案' : clue.kind === 'place' ? '地点档案' : clue.kind === 'item' ? '单证物' : '线索记录'
+        eyebrow.appendChild(pill)
+        if (clusterMode === 'time' && clue.kind === 'clue' && inst.timeClock) {
+          const cp = document.createElement('span')
+          cp.className = 'card-clock-pill' + (inst.timePrec === 'missingYear' ? ' missingYear' : '')
+          cp.textContent = inst.timeClock
+          eyebrow.appendChild(cp)
+        }
         const num = document.createElement('span'); num.textContent = inst.isRef ? `引用 #${String(idx + 1).padStart(2, '0')}` : `#${String(idx + 1).padStart(2, '0')}`
-        eyebrow.appendChild(pill); eyebrow.appendChild(num); content.appendChild(eyebrow)
+        eyebrow.appendChild(num); content.appendChild(eyebrow)
 
         const h3 = document.createElement('h3'); h3.className = 'card-title'; h3.textContent = clue.title || deriveShortTitle(clue)
         content.appendChild(h3)
@@ -5316,11 +6497,150 @@
       if (t) { draft = { ...draft, ...t, places: [...(t.places||[])], people: [...(t.people||[])], items: [...(t.items||[])], extraTimes: [...(t.extraTimes||[])] }; el('draftTitle').value = draft.title||''; el('draftTime').value = draft.timeText||''; el('draftEvent').value = draft.eventText||''; renderDraftChips('place'); renderDraftChips('person'); renderDraftChips('item'); updateTimeHint(); renderExtraTimes() }
       updateDraftUI()
     }
+    function renderDraftExtraPanel() {
+      const box = el('draftExtraPanel'), onlyBtn = el('importExtraOnlyBtn')
+      if (!box) return
+      const ds = draft && draft.dossier ? draft.dossier : null
+      const rels = draft && Array.isArray(draft.extractedRels) ? draft.extractedRels : []
+      const evs = draft && Array.isArray(draft.evidenceEntries) ? draft.evidenceEntries : []
+      const hasNote = Boolean(ds && ds.subject && ds.noteSummary && (ds.pureKind === 'person' || ds.pureKind === 'place'))
+      const hasAny = Boolean((ds && ds.docType) || rels.length || evs.length || hasNote)
+      box.innerHTML = ''
+      box.style.display = hasAny ? 'block' : 'none'
+      if (onlyBtn) onlyBtn.style.display = (rels.length || evs.length || hasNote) && !(draft && draft.id) ? 'inline-block' : 'none'
+      if (!hasAny) return
+
+      const head = document.createElement('div'); head.className = 'dep-head'
+      const ttl = document.createElement('span'); ttl.textContent = '已自动识别结构化内容（保存时同步写入）'
+      const badges = document.createElement('div'); badges.className = 'dep-badges'
+      if (ds && ds.docType) {
+        const b = document.createElement('span'); b.className = 'dep-badge'
+        b.textContent = ds.docCode ? `${ds.docType} #${ds.docCode}` : ds.docType
+        badges.appendChild(b)
+      }
+      if (evs.length) {
+        const b = document.createElement('span'); b.className = 'dep-badge item'; b.textContent = `证物 ${evs.length} 项`
+        badges.appendChild(b)
+      }
+      if (rels.length) {
+        const b = document.createElement('span'); b.className = 'dep-badge rel'; b.textContent = `关系 ${rels.length} 条`
+        badges.appendChild(b)
+      }
+      head.appendChild(ttl); head.appendChild(badges); box.appendChild(head)
+
+      if (hasNote) {
+        const row = document.createElement('label'); row.className = 'dep-row'
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = Boolean(ds.applyNote)
+        cb.onchange = () => { ds.applyNote = cb.checked }
+        const body = document.createElement('div'); body.className = 'dep-row-body'
+        const st = document.createElement('strong'); st.textContent = `同步写入${ds.pureKind === 'person' ? '人物备注' : '地点描述'} · ${ds.subject}`
+        const mt = document.createElement('div'); mt.className = 'dep-meta'; mt.textContent = ds.noteSummary
+        body.appendChild(st); body.appendChild(mt); row.appendChild(cb); row.appendChild(body); box.appendChild(row)
+      }
+
+      if (evs.length) {
+        const st = document.createElement('div'); st.className = 'dep-sec-title'; st.textContent = '证物清单（勾选后自动建单证物卡并写入描述）'
+        box.appendChild(st)
+        const list = document.createElement('div'); list.className = 'dep-list'
+        evs.forEach(ev => {
+          const row = document.createElement('label'); row.className = 'dep-row'
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = ev.checked !== false
+          cb.onchange = () => { ev.checked = cb.checked }
+          const body = document.createElement('div'); body.className = 'dep-row-body'
+          const nm = document.createElement('strong'); nm.textContent = ev.code ? `[${ev.code}] ${ev.name}` : ev.name
+          body.appendChild(nm)
+          if (ev.desc || ev.location) {
+            const mt = document.createElement('div'); mt.className = 'dep-meta'
+            mt.textContent = [ev.desc, ev.location ? `发现地：${ev.location}` : ''].filter(Boolean).join(' · ')
+            body.appendChild(mt)
+          }
+          row.appendChild(cb); row.appendChild(body); list.appendChild(row)
+        })
+        box.appendChild(list)
+      }
+
+      if (rels.length) {
+        const st = document.createElement('div'); st.className = 'dep-sec-title'; st.textContent = '人际关系（勾选后同步写入关系图谱，人物卡直接显示）'
+        box.appendChild(st)
+        const list = document.createElement('div'); list.className = 'dep-list'
+        rels.forEach(r => {
+          const row = document.createElement('label'); row.className = 'dep-row'
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = r.checked !== false
+          cb.onchange = () => { r.checked = cb.checked }
+          const body = document.createElement('div'); body.className = 'dep-row-body'
+          const nm = document.createElement('strong'); nm.textContent = `${r.a} ↔ ${r.b} · ${r.label}`
+          body.appendChild(nm)
+          if (r.note) {
+            const mt = document.createElement('div'); mt.className = 'dep-meta'; mt.textContent = r.note
+            body.appendChild(mt)
+          }
+          row.appendChild(cb); row.appendChild(body); list.appendChild(row)
+        })
+        box.appendChild(list)
+      }
+    }
+
+    function applyDraftExtrasToState(baseDraft) {
+      const nextProfiles = normalizeProfiles(boardData.profiles)
+      const extraClues = []
+      const ts = Date.now()
+      let addedRels = 0, addedItems = 0, updatedNote = false
+      const ds = baseDraft && baseDraft.dossier ? baseDraft.dossier : null
+      if (ds && ds.applyNote && ds.subject && ds.noteSummary) {
+        if (ds.pureKind === 'person') {
+          nextProfiles.personNotes[ds.subject] = ds.noteSummary
+          if (!boardData.clues.some(c => c.kind === 'person' && c.title === ds.subject)) {
+            extraClues.push(normalizeClue({ id: makeCaseId('p'), kind: 'person', title: ds.subject, people: [ds.subject], createdAt: ts + 10 }))
+          }
+          updatedNote = true
+        } else if (ds.pureKind === 'place') {
+          nextProfiles.placeDescs[ds.subject] = ds.noteSummary
+          if (!boardData.clues.some(c => c.kind === 'place' && c.title === ds.subject)) {
+            extraClues.push(normalizeClue({ id: makeCaseId('pl'), kind: 'place', title: ds.subject, places: [ds.subject], createdAt: ts + 10 }))
+          }
+          updatedNote = true
+        }
+      }
+      const evs = (baseDraft && Array.isArray(baseDraft.evidenceEntries)) ? baseDraft.evidenceEntries.filter(e => e.checked !== false) : []
+      evs.forEach((ev, idx) => {
+        const desc = [ev.code ? `编号 ${ev.code}` : '', ev.desc, ev.location ? `发现地：${ev.location}` : ''].filter(Boolean).join('；')
+        if (desc) nextProfiles.itemDescs[ev.name] = desc
+        if (!boardData.clues.some(c => c.kind === 'item' && c.title === ev.name)) {
+          extraClues.push(normalizeClue({
+            id: makeCaseId('it_' + idx), kind: 'item', title: ev.name,
+            items: [ev.name], places: ev.location ? [ev.location] : [], createdAt: ts + 20 + idx
+          }))
+          addedItems++
+        }
+      })
+      const rels = (baseDraft && Array.isArray(baseDraft.extractedRels)) ? baseDraft.extractedRels.filter(r => r.checked !== false) : []
+      rels.forEach((r, idx) => {
+        const fullLbl = r.note ? `${r.label}（${r.note}）` : r.label
+        const exists = nextProfiles.manualRels.some(m =>
+          ((m.a === r.a && m.b === r.b) || (m.a === r.b && m.b === r.a)) && m.label === fullLbl
+        )
+        if (!exists) {
+          nextProfiles.manualRels.push({ id: `r_${ts.toString(36)}_${idx}`, a: r.a, b: r.b, label: fullLbl })
+          addedRels++
+        }
+      })
+      return { nextProfiles, extraClues, addedRels, addedItems, updatedNote, changed: addedRels > 0 || evs.length > 0 || updatedNote }
+    }
+
     function openDraft(d, heading) {
       splitDrafts = null; splitMode = null
-      draft = { ...d, places: [...(d.places||[])], people: [...(d.people||[])], items: [...(d.items||[])], extraTimes: [...(d.extraTimes||[])] }
+      draft = {
+        ...d,
+        places: [...(d.places||[])],
+        people: [...(d.people||[])],
+        items: [...(d.items||[])],
+        extraTimes: [...(d.extraTimes||[])],
+        extractedRels: (d.extractedRels || []).map(x => ({ ...x })),
+        evidenceEntries: (d.evidenceEntries || []).map(x => ({ ...x })),
+        dossier: d.dossier ? { ...d.dossier } : null
+      }
       el('draftHeading').textContent = heading; el('draftTitle').value = draft.title || deriveShortTitle(draft); el('draftTime').value = draft.timeText||''; el('draftEvent').value = draft.eventText||''; el('draftRaw').textContent = draft.rawText||''
-      renderDraftChips('place'); renderDraftChips('person'); renderDraftChips('item'); updateTimeHint(); renderExtraTimes(); updateDraftUI(); el('draftBox').style.display = 'block'
+      renderDraftChips('place'); renderDraftChips('person'); renderDraftChips('item'); updateTimeHint(); renderExtraTimes(); renderDraftExtraPanel(); updateDraftUI(); el('draftBox').style.display = 'block'
     }
     function closeDraft() { draft = null; splitDrafts = null; splitMode = null; el('draftBox').style.display = 'none' }
     function addDraftTag(type) { if (!draft) return; const inp = el(type === 'place' ? 'placeInput' : type === 'item' ? 'itemInput' : 'personInput'), arr = type === 'place' ? draft.places : type === 'item' ? (draft.items || (draft.items = [])) : draft.people; for (const v of splitListValue(inp.value)) if (!arr.includes(v)) arr.push(v); inp.value = ''; renderDraftChips(type) }
@@ -5331,6 +6651,8 @@
       if (isMap) {
         if (linkMode) setLinkMode(false)
         el('emptyHero').style.display = 'none'
+        if (el('timelineNav')) el('timelineNav').classList.remove('open')
+        if (el('timelineLayer')) el('timelineLayer').innerHTML = ''
         renderMapView()
       } else {
         mapRouteMode = false; mapRouteSource = null
@@ -5600,9 +6922,23 @@
       el('splitTimeBtn').onclick = () => triggerSplit('time'); el('splitPlaceBtn').onclick = () => triggerSplit('place'); el('splitPersonBtn').onclick = () => triggerSplit('person')
       el('mergeBackBtn').onclick = () => exitSplitToSingle(draft)
       el('cancelDraftBtn').onclick = closeDraft; el('cancelDraftBtn2').onclick = closeDraft
+      el('importExtraOnlyBtn').onclick = async () => {
+        if (!draft) return
+        const res = applyDraftExtrasToState(draft)
+        if (!res.changed) { showToast('请至少勾选一项要导入的档案、证物或关系'); return }
+        closeDraft(); el('rawInput').value = ''; el('backendBackdrop').classList.remove('open')
+        if (res.extraClues.length) await saveCluesChange(res.extraClues, [], null, null, res.nextProfiles)
+        else await saveProfilesChange(res.nextProfiles)
+        const parts = []
+        if (res.addedRels) parts.push(`${res.addedRels} 条关系`)
+        if (res.addedItems) parts.push(`${res.addedItems} 张证物卡`)
+        if (res.updatedNote) parts.push('档案备注')
+        showToast(`已导入：${parts.join('、') || '档案信息'}`)
+      }
 
       el('saveClueBtn').onclick = async () => {
         if (!draft) return
+        const exRes = applyDraftExtrasToState(draft)
         if (splitDrafts && splitDrafts.length) {
           const ts = Date.now()
           const recs = splitDrafts.map((it, i) => {
@@ -5610,14 +6946,19 @@
             return normalizeClue({ id: makeCaseId('c_' + i), kind: 'clue', title: (it.title || '').trim(), rawText: it.rawText || draft.rawText, eventText: (it.eventText || '').trim() || draft.rawText.trim(), timeText: tStr, extraTimes: uniq((it.extraTimes || []).filter(x => x !== tStr)), timeSort: ti.timeSort, timeMissingYear: ti.missingYear, places: uniq(it.places || []), people: uniq(it.people || []), items: uniq(it.items || []), createdAt: ts + i })
           })
           closeDraft(); el('rawInput').value = ''; el('backendBackdrop').classList.remove('open')
-          await saveCluesChange(recs); showToast(`已挂上 ${recs.length} 张卡片`)
+          await saveCluesChange([...recs, ...exRes.extraClues], [], null, null, exRes.changed ? exRes.nextProfiles : null)
+          showToast(`已挂上 ${recs.length} 张卡片${exRes.addedRels ? `，同步 ${exRes.addedRels} 条关系` : ''}`)
           return
         }
         addDraftTag('place'); addDraftTag('person'); addDraftTag('item')
         const tStr = el('draftTime').value.trim(), ti = parseTimeInfo(tStr), isEdit = Boolean(draft.id)
         const rec = normalizeClue({ id: draft.id || makeCaseId('c'), kind: 'clue', title: el('draftTitle').value.trim(), rawText: draft.rawText, eventText: el('draftEvent').value.trim() || draft.rawText.trim(), timeText: tStr, extraTimes: uniq((draft.extraTimes || []).filter(x => x !== tStr)), timeSort: ti.timeSort, timeMissingYear: ti.missingYear, places: uniq(draft.places), people: uniq(draft.people), items: uniq(draft.items || []), createdAt: isEdit ? ((boardData.clues.find(c => c.id === draft.id) || {}).createdAt || Date.now()) : Date.now() })
         closeDraft(); if (!isEdit) el('rawInput').value = ''; el('backendBackdrop').classList.remove('open')
-        await saveCluesChange([rec]); showToast(isEdit ? '已保存修改' : '已挂上线索板')
+        await saveCluesChange([rec, ...exRes.extraClues], [], null, null, exRes.changed ? exRes.nextProfiles : null)
+        const extraMsg = []
+        if (exRes.addedRels) extraMsg.push(`${exRes.addedRels} 条关系`)
+        if (exRes.addedItems) extraMsg.push(`${exRes.addedItems} 张证物卡`)
+        showToast((isEdit ? '已保存修改' : '已挂上线索板') + (extraMsg.length ? `（同步 ${extraMsg.join('、')}）` : ''))
       }
 
       // ============ 导出独立只读网页 & JSON 备份 ============
