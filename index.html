@@ -2251,6 +2251,37 @@
     .dep-row-body strong { color: var(--card-fg); }
     .dep-meta { color: var(--hud-muted); font-size: 11.5px; margin-top: 2px; }
 
+    /* ============ 全局搜索弹窗 ============ */
+    .search-card { max-width: 620px; width: min(94vw, 620px); max-height: 82vh; display: flex; flex-direction: column; padding: 14px; }
+    .search-input-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--panel-surface); border: 1px solid var(--panel-border); }
+    .search-input-row:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+    .search-input-row input { flex: 1; border: 0; background: transparent; color: var(--card-fg); font-size: 14px; outline: none; padding: 2px 0; min-width: 0; }
+    .search-kbd { font-size: 10.5px; font-family: var(--font-mono); color: var(--hud-muted); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--panel-border); flex: none; }
+    .search-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 8px; }
+    .search-tab { appearance: none; border: 1px solid var(--panel-border); background: transparent; color: var(--hud-muted); font: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+    .search-tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .search-results { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-height: 120px; max-height: 54vh; padding-right: 2px; }
+    .search-row { width: 100%; text-align: left; appearance: none; border: 1px solid var(--panel-border); background: var(--card-bg); color: var(--card-fg); border-radius: 10px; padding: 9px 11px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 4px; transition: border-color 0.14s, background 0.14s; }
+    .search-row:hover, .search-row.active { border-color: var(--primary); background: var(--card-bg-hover); }
+    .search-row-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .search-row-title { font-size: 13px; font-weight: 700; color: var(--card-fg); }
+    .search-pill { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent-clue) 16%, transparent); color: var(--accent-clue); }
+    .search-pill.person, .search-pill.rel { background: color-mix(in srgb, var(--accent-person) 16%, transparent); color: var(--accent-person); }
+    .search-pill.place { background: color-mix(in srgb, var(--accent-place) 16%, transparent); color: var(--accent-place); }
+    .search-pill.item { background: color-mix(in srgb, var(--accent-item) 16%, transparent); color: var(--accent-item); }
+    .search-pill.link, .search-pill.route { background: color-mix(in srgb, var(--accent-time) 16%, transparent); color: var(--accent-time); }
+    .search-field { font-size: 11px; color: var(--hud-muted); margin-left: auto; }
+    .search-snippet { font-size: 12px; color: var(--card-muted); line-height: 1.45; word-break: break-word; }
+    mark.search-hl { background: color-mix(in srgb, var(--warn-fg) 34%, transparent); color: var(--card-fg); border-radius: 3px; padding: 0 2px; font-weight: 700; }
+    .search-empty { text-align: center; color: var(--hud-muted); font-size: 12.5px; padding: 28px 12px; line-height: 1.6; }
+    .clue-card.card-pulse { box-shadow: 0 0 0 3px var(--primary), 0 0 28px -4px color-mix(in srgb, var(--primary) 55%, transparent) !important; z-index: 40; }
+    @media (max-width: 768px) {
+      .search-card { width: 96vw; max-height: 86vh; }
+      .search-input-row input { font-size: 16px; }
+      .search-tab { min-height: 36px; font-size: 13px; }
+      .search-kbd { display: none; }
+    }
+
     .drawer-panel,
     .dialog-card {
       box-shadow: var(--elev-overlay, 0 24px 60px rgba(0, 0, 0, 0.5));
@@ -2316,6 +2347,7 @@
       </div>
       <p class="mobile-nav-label">快捷操作</p>
       <div class="mobile-nav-actions">
+        <button type="button" class="mobile-nav-btn" id="mobileSearchBtn">搜索全部文字</button>
         <button type="button" class="mobile-nav-btn" id="mobileLinkModeBtn">连线模式</button>
         <button type="button" class="mobile-nav-btn" id="mobileCasesBtn">切换案件</button>
         <button type="button" class="mobile-nav-btn" id="mobileBackendBtn">后台管理</button>
@@ -2348,6 +2380,10 @@
 
   <!-- 右上：简洁主操作 -->
   <div class="hud-top-right">
+    <button class="hud-btn" id="openSearchBtn" title="搜索全部文字 (Ctrl+K)" aria-label="搜索全部文字">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>搜索</span>
+    </button>
     <button class="hud-btn" id="linkModeBtn" aria-pressed="false" title="开启后依次点击两张卡片就能连线">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       <span id="linkModeBtnLabel">连线</span>
@@ -2626,6 +2662,27 @@
   </div>
 
   <!-- 档案描述编辑弹窗 -->
+  <!-- 全局全文搜索弹窗 -->
+  <div class="modal-backdrop" id="searchDialog" style="z-index:135;" role="dialog" aria-modal="true" aria-label="全局搜索">
+    <div class="modal-card search-card">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:0.75;"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="searchInput" placeholder="搜索标题、时间、地点、人物、证物、原文、备注、关系、连线…" autocomplete="off">
+        <span class="search-kbd">Esc</span>
+        <button type="button" class="btn small ghost" id="searchCloseBtn">关闭</button>
+      </div>
+      <div class="search-tabs" id="searchTabs">
+        <button type="button" class="search-tab active" data-scat="all">全部</button>
+        <button type="button" class="search-tab" data-scat="clue">线索/原文</button>
+        <button type="button" class="search-tab" data-scat="person">人物/关系</button>
+        <button type="button" class="search-tab" data-scat="place">地点/描述</button>
+        <button type="button" class="search-tab" data-scat="item">证物</button>
+        <button type="button" class="search-tab" data-scat="link">连线/路线</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="descDialog" style="z-index:130;">
     <div class="dialog-card">
       <h3 id="descDialogTitle" style="margin:0 0 8px;font-size:15px;">编辑档案描述</h3>
@@ -6627,6 +6684,172 @@
       return { nextProfiles, extraClues, addedRels, addedItems, updatedNote, changed: addedRels > 0 || evs.length > 0 || updatedNote }
     }
 
+    // ============ 全局全文搜索 ============
+    let searchCat = 'all', searchCurList = [], searchActiveIdx = 0
+    function buildSearchSnippet(text, terms) {
+      const s = String(text || '').replace(/\s+/g, ' ').trim()
+      if (!s) return ''
+      const lo = s.toLowerCase()
+      let first = -1
+      for (const t of terms) { const i = lo.indexOf(t); if (i >= 0 && (first < 0 || i < first)) first = i }
+      if (first < 0) return s.length > 90 ? s.slice(0, 90) + '…' : s
+      const st = Math.max(0, first - 26), en = Math.min(s.length, first + 72)
+      return (st > 0 ? '…' : '') + s.slice(st, en) + (en < s.length ? '…' : '')
+    }
+    function appendHighlightedText(parent, text, terms) {
+      const s = String(text || '')
+      if (!terms.length || !s) { parent.appendChild(document.createTextNode(s)); return }
+      const esc = terms.filter(Boolean).sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      const re = new RegExp(`(${esc.join('|')})`, 'gi')
+      let last = 0, m
+      while ((m = re.exec(s)) !== null) {
+        if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)))
+        const mk = document.createElement('mark'); mk.className = 'search-hl'; mk.textContent = m[0]
+        parent.appendChild(mk)
+        last = m.index + m[0].length
+      }
+      if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)))
+    }
+    function buildSearchResults(rawQuery, cat = 'all') {
+      const q = String(rawQuery || '').trim().toLowerCase()
+      const terms = q ? q.split(/\s+/).filter(Boolean) : []
+      const matchAll = hay => {
+        if (!terms.length) return true
+        const lo = String(hay || '').toLowerCase()
+        return terms.every(t => lo.includes(t))
+      }
+      const all = []
+      const sorted = getSortedClues()
+      const byId = new Map(sorted.map(c => [c.id, c]))
+      const pr = boardData.profiles || {}
+      sorted.forEach(c => {
+        const fields = [
+          ['标题', c.title], ['时间', [c.timeText, ...(c.extraTimes || [])].filter(Boolean).join(' ')],
+          ['地点', (c.places || []).join('、')], ['人物', (c.people || []).join('、')],
+          ['证物', (c.items || []).join('、')], ['事件', c.eventText], ['原文', c.rawText]
+        ]
+        const hay = fields.map(f => f[1] || '').join('\n')
+        if (!matchAll(hay)) return
+        let hitField = '标题', hitText = c.title || c.eventText || c.rawText || ''
+        if (terms.length) {
+          for (const [fn, fv] of fields) {
+            if (fv && terms.some(t => String(fv).toLowerCase().includes(t))) { hitField = fn; hitText = fv; break }
+          }
+        }
+        const fCat = c.kind === 'person' ? 'person' : c.kind === 'place' ? 'place' : c.kind === 'item' ? 'item' : 'clue'
+        all.push({
+          cat: fCat, kindLabel: c.kind === 'person' ? '人物' : c.kind === 'place' ? '地点' : c.kind === 'item' ? '证物' : '线索',
+          title: c.title || '未命名', field: hitField, snippet: buildSearchSnippet(hitText, terms), clueId: c.id, terms
+        })
+      })
+      const addDesc = (map, catKey, label, fieldLabel) => {
+        Object.entries(map || {}).forEach(([name, text]) => {
+          if (!text || !matchAll(`${name} ${text}`)) return
+          const card = sorted.find(c => c.kind === catKey && c.title === name)
+          all.push({ cat: catKey, kindLabel: label, title: name, field: fieldLabel, snippet: buildSearchSnippet(text, terms), clueId: card ? card.id : null, descKind: catKey, descName: name, terms })
+        })
+      }
+      addDesc(pr.personNotes, 'person', '人物', '人物备注')
+      addDesc(pr.placeDescs, 'place', '地点', '地点描述')
+      addDesc(pr.itemDescs, 'item', '证物', '证物描述')
+      extractPersonRelations().forEach(r => {
+        const line = `${r.a} ↔ ${r.b} · ${r.label}`
+        if (!matchAll(line)) return
+        const pc = sorted.find(c => c.kind === 'person' && (c.title === r.a || c.title === r.b))
+        all.push({ cat: 'person', kindLabel: '关系', title: `${r.a} ↔ ${r.b}`, field: r.manual ? '手动关系' : '自动关系', snippet: buildSearchSnippet(r.label, terms), clueId: pc ? pc.id : null, terms })
+      })
+      ;(boardData.manualLinks || []).forEach(l => {
+        const f = byId.get(l.fromId), t = byId.get(l.toId)
+        const fn = f ? f.title : '', tn = t ? t.title : ''
+        if (!matchAll(`${l.label || ''} ${fn} ${tn}`)) return
+        all.push({ cat: 'link', kindLabel: '连线', title: `${fn || '卡片'} → ${tn || '卡片'}`, field: '连线标签', snippet: buildSearchSnippet(l.label || '(无文字)', terms), clueId: l.fromId || null, terms })
+      })
+      ;((boardData.map && boardData.map.routes) || []).forEach(r => {
+        if (!matchAll(`${r.label || ''} ${r.from || ''} ${r.to || ''}`)) return
+        all.push({ cat: 'link', kindLabel: '路线', title: `${r.from || ''} → ${r.to || ''}`, field: '地图路线', snippet: buildSearchSnippet(r.label || '(无文字)', terms), isMapRoute: true, terms })
+      })
+      const counts = { all: all.length, clue: 0, person: 0, place: 0, item: 0, link: 0 }
+      all.forEach(x => { if (counts[x.cat] !== undefined) counts[x.cat]++ })
+      const results = cat === 'all' ? all : all.filter(x => x.cat === cat)
+      return { results: terms.length ? results : results.slice(0, 30), counts, terms }
+    }
+    function updateSearchActiveRow() {
+      const rows = el('searchResults').querySelectorAll('.search-row')
+      rows.forEach((r, i) => { r.classList.toggle('active', i === searchActiveIdx); if (i === searchActiveIdx) r.scrollIntoView({ block: 'nearest' }) })
+    }
+    function renderSearchResults() {
+      const box = el('searchResults'); if (!box) return
+      const { results, counts, terms } = buildSearchResults(el('searchInput').value, searchCat)
+      searchCurList = results
+      const labels = { all: '全部', clue: '线索/原文', person: '人物/关系', place: '地点/描述', item: '证物', link: '连线/路线' }
+      document.querySelectorAll('#searchTabs .search-tab').forEach(b => {
+        const k = b.dataset.scat
+        b.textContent = `${labels[k] || k} ${counts[k] || 0}`
+      })
+      box.innerHTML = ''
+      if (!results.length) {
+        const em = document.createElement('div'); em.className = 'search-empty'
+        em.textContent = terms.length ? '没有找到包含所有关键词的内容，试试缩短或换个关键词。' : '当前案件还没有可搜索的内容。'
+        box.appendChild(em); return
+      }
+      results.forEach((it, idx) => {
+        const btn = document.createElement('button'); btn.type = 'button'
+        btn.className = 'search-row' + (idx === searchActiveIdx ? ' active' : '')
+        const top = document.createElement('div'); top.className = 'search-row-top'
+        const pill = document.createElement('span'); pill.className = `search-pill ${it.kindLabel === '关系' ? 'rel' : it.kindLabel === '路线' ? 'route' : it.cat}`
+        pill.textContent = it.kindLabel
+        const tt = document.createElement('span'); tt.className = 'search-row-title'; appendHighlightedText(tt, it.title, terms)
+        const fd = document.createElement('span'); fd.className = 'search-field'; fd.textContent = `匹配：${it.field}`
+        top.appendChild(pill); top.appendChild(tt); top.appendChild(fd)
+        const sn = document.createElement('div'); sn.className = 'search-snippet'; appendHighlightedText(sn, it.snippet, terms)
+        btn.appendChild(top); btn.appendChild(sn)
+        btn.onclick = () => activateSearchResult(it)
+        box.appendChild(btn)
+      })
+    }
+    function focusCardById(cardId) {
+      const inst = renderedInstances.find(x => x.clue.id === cardId && !x.isRef) || renderedInstances.find(x => x.clue.id === cardId)
+      const vp = el('boardViewport').getBoundingClientRect()
+      if (!inst || !vp.width || !vp.height) return
+      const s = Math.max(0.72, Math.min(1.0, view.scale))
+      view.scale = Number(s.toFixed(2))
+      view.x = Math.round(vp.width / 2 - (inst.x + 128) * view.scale)
+      view.y = Math.round(vp.height / 2 - (inst.y + 110) * view.scale)
+      applyView()
+      const dom = el('nodesLayer').querySelector(`.clue-card[data-ref-key="${inst.refKey}"]`)
+      if (dom) { dom.classList.add('card-pulse'); setTimeout(() => dom.classList.remove('card-pulse'), 1300) }
+    }
+    function activateSearchResult(it) {
+      closeSearchDialog()
+      if (it.isMapRoute) {
+        clusterMode = 'map'
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cluster === 'map'))
+        renderAll(true); showToast('已切换到地图视图'); return
+      }
+      if (it.clueId) {
+        if (clusterMode === 'map') {
+          clusterMode = it.cat === 'place' ? 'place' : it.cat === 'person' ? 'person' : 'time'
+          document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cluster === clusterMode))
+          renderAll(false)
+        }
+        focusCardById(it.clueId)
+        openDetailDrawer(it.clueId)
+        return
+      }
+      if (it.descKind && it.descName) { openDescDialog(it.descKind, it.descName); return }
+      showToast('已找到匹配内容')
+    }
+    function openSearchDialog() {
+      const dlg = el('searchDialog'); if (!dlg) return
+      searchActiveIdx = 0
+      dlg.classList.add('open')
+      renderSearchResults()
+      setTimeout(() => { const inp = el('searchInput'); if (inp) { inp.focus(); inp.select() } }, 20)
+    }
+    function closeSearchDialog() {
+      const dlg = el('searchDialog'); if (dlg) dlg.classList.remove('open')
+    }
+
     function openDraft(d, heading) {
       splitDrafts = null; splitMode = null
       draft = {
@@ -6725,6 +6948,26 @@
         }
       })
       el('mobileLinkModeBtn').onclick = () => { closeMobileMenu(); if (clusterMode === 'map') { showToast('请先切换到线索板视图再使用连线模式'); return } setLinkMode(!linkMode) }
+      if (el('mobileSearchBtn')) el('mobileSearchBtn').onclick = () => { closeMobileMenu(); openSearchDialog() }
+      if (el('openSearchBtn')) el('openSearchBtn').onclick = () => openSearchDialog()
+      if (el('searchCloseBtn')) el('searchCloseBtn').onclick = () => closeSearchDialog()
+      if (el('searchDialog')) el('searchDialog').onclick = e => { if (e.target === el('searchDialog')) closeSearchDialog() }
+      if (el('searchInput')) {
+        el('searchInput').addEventListener('input', () => { searchActiveIdx = 0; renderSearchResults() })
+        el('searchInput').addEventListener('keydown', e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); if (searchCurList.length) { searchActiveIdx = (searchActiveIdx + 1) % searchCurList.length; updateSearchActiveRow() } }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); if (searchCurList.length) { searchActiveIdx = (searchActiveIdx - 1 + searchCurList.length) % searchCurList.length; updateSearchActiveRow() } }
+          else if (e.key === 'Enter') { e.preventDefault(); if (searchCurList[searchActiveIdx]) activateSearchResult(searchCurList[searchActiveIdx]) }
+        })
+      }
+      document.querySelectorAll('#searchTabs .search-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          searchCat = btn.dataset.scat || 'all'
+          searchActiveIdx = 0
+          document.querySelectorAll('#searchTabs .search-tab').forEach(b => b.classList.toggle('active', b === btn))
+          renderSearchResults()
+        })
+      })
       el('mobileCasesBtn').onclick = () => { closeMobileMenu(); openCaseModal() }
       el('mobileBackendBtn').onclick = () => { closeMobileMenu(); if (linkMode) setLinkMode(false); openBackendTab('list') }
       el('mobileAddBtn').onclick = () => { closeMobileMenu(); if (linkMode) setLinkMode(false); openBackendTab('input') }
@@ -6836,6 +7079,9 @@
       el('confirmOkBtn').onclick = () => resolveConfirm(true)
       el('confirmDialog').onclick = e => { if (e.target === el('confirmDialog')) resolveConfirm(false) }
       document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchDialog(); return }
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) { e.preventDefault(); openSearchDialog(); return }
+        if (e.key === 'Escape' && el('searchDialog') && el('searchDialog').classList.contains('open')) { closeSearchDialog(); return }
         if (e.key === 'Escape' && el('mobileNavMenu').classList.contains('open')) { closeMobileMenu(); return }
         if (e.key === 'Escape' && el('confirmDialog').classList.contains('open')) resolveConfirm(false)
         if (e.key === 'Escape' && el('descDialog').classList.contains('open')) { descTarget = null; el('descDialog').classList.remove('open') }
