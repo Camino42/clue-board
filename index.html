@@ -1255,7 +1255,7 @@ border-radius:10px;overflow:hidden;position:relative;cursor:pointer;
 }
 .detail-photo img{width:100%;height:84px;object-fit:cover;display:block;}
 .detail-photo span{display:block;padding:4px 6px;font-size:11px;color:var(--card-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.detail-photo button{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,0.68);color:#fff;font-size:12px;padding:0;cursor:pointer;}
+.detail-photo button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,0.68);color:#fff;font-size:12px;padding:0;cursor:pointer;}
 .color-swatches{display:flex;gap:10px;margin:12px 0;align-items:center;}
 .thread-swatch{
 width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;
@@ -1741,6 +1741,12 @@ inset:0;
 z-index:1;
 pointer-events:none;
 }
+.timeline-ctrl-layer{
+position:absolute;
+inset:0;
+z-index:9;
+pointer-events:none;
+}
 .tl-spine{
 position:absolute;
 width:3px;
@@ -1926,7 +1932,7 @@ color:var(--hud-muted);
 font:inherit;
 font-size:11px;
 line-height:1;
-width:20px;height:20px;
+width:24px;height:24px;
 border-radius:999px;
 display:inline-flex;
 align-items:center;
@@ -2210,6 +2216,7 @@ font-size:12.5px;z-index:150;opacity:0;pointer-events:none;transition:opacity 0.
 <div class="board-viewport" id="boardViewport">
 <div class="board-world" id="boardWorld">
 <div class="timeline-layer" id="timelineLayer"></div>
+<div class="timeline-ctrl-layer" id="timelineCtrlLayer"></div>
 <div class="zones-layer" id="zonesLayer"></div>
 <div class="nodes-layer" id="nodesLayer"></div>
 <svg class="board-strings" id="boardStrings"></svg>
@@ -5207,8 +5214,10 @@ return { d, midX: Math.round((p1.x + p2.x) / 2), midY: Math.round((p1.y + p2.y) 
 }
 function renderTimelineLayer() {
 const layer = el('timelineLayer')
+const ctrlLayer = el('timelineCtrlLayer')
 if (!layer) return
 layer.innerHTML = ''
+if (ctrlLayer) ctrlLayer.innerHTML = ''
 if (clusterMode !== 'time' || !timelineLayout) return
 const tl = timelineLayout
 const svgNS = 'http://www.w3.org/2000/svg'
@@ -5244,6 +5253,7 @@ svg.appendChild(ln)
 const ctrl = document.createElement('div')
 ctrl.className = `tl-gap-ctrl ${g.kind}`
 ctrl.style.left = `${midX}px`; ctrl.style.top = `${midY}px`
+ctrl.addEventListener('pointerdown', e => { e.stopPropagation() })
 const txt = document.createElement('span')
 txt.textContent = (g.major ? '⫽ ' : '') + (g.label || '连续')
 ctrl.appendChild(txt)
@@ -5251,6 +5261,7 @@ if (g.canTurn) {
 const tb = document.createElement('button')
 tb.type = 'button'; tb.className = 'tl-act-btn' + (g.isTurn ? ' on' : '')
 tb.textContent = '↱'; tb.title = g.isTurn ? '取消拐弯' : '在此处 90° 拐弯'
+tb.addEventListener('pointerdown', e => { e.stopPropagation() })
 tb.onclick = e => {
 e.stopPropagation()
 const s = new Set(tlPrefs.turns || [])
@@ -5262,6 +5273,7 @@ ctrl.appendChild(tb)
 const cb = document.createElement('button')
 cb.type = 'button'; cb.className = 'tl-act-btn cut' + (g.isCut ? ' on' : '')
 cb.textContent = '✂'; cb.title = g.isCut ? '重新接上时间线' : '在此处切断时间线'
+cb.addEventListener('pointerdown', e => { e.stopPropagation() })
 cb.onclick = e => {
 e.stopPropagation()
 const s = new Set(tlPrefs.cuts || [])
@@ -5269,7 +5281,7 @@ if (s.has(g.afterLabel)) s.delete(g.afterLabel); else s.add(g.afterLabel)
 saveTlPrefs({ ...tlPrefs, cuts: Array.from(s) })
 }
 ctrl.appendChild(cb)
-layer.appendChild(ctrl)
+;(ctrlLayer || layer).appendChild(ctrl)
 })
 tl.anchors.forEach(a => {
 const z = currentZones[a.zoneIdx]; if (!z) return
@@ -6577,6 +6589,7 @@ if (linkMode) setLinkMode(false)
 el('emptyHero').style.display = 'none'
 if (el('timelineNav')) el('timelineNav').classList.remove('open')
 if (el('timelineLayer')) el('timelineLayer').innerHTML = ''
+if (el('timelineCtrlLayer')) el('timelineCtrlLayer').innerHTML = ''
 renderMapView()
 } else {
 mapRouteMode = false; mapRouteSource = null
@@ -6591,7 +6604,7 @@ if (el('pane-gallery').classList.contains('active')) renderGalleryTab()
 function bindCanvasPanZoom() {
 const vp = el('boardViewport')
 vp.addEventListener('pointerdown', e => {
-if (e.button !== 0 || e.target.closest('.clue-card, .string-tag, .string-hit, .zone-header, .subzone-label, .map-pin, .map-route-hit, .map-route-tag')) return
+if (e.button !== 0 || e.target.closest('.clue-card, .string-tag, .string-hit, .zone-header, .subzone-label, .map-pin, .map-route-hit, .map-route-tag, .tl-gap-ctrl, .tl-act-btn')) return
 const sx = e.clientX, sy = e.clientY, ox = view.x, oy = view.y
 let dragged = false
 vp.classList.add('panning'); vp.setPointerCapture(e.pointerId)
