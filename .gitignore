@@ -1,3 +1,4 @@
 node_modules/
 dist/
 echois.local.json
+echois.json
